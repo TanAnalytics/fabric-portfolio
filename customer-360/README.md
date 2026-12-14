@@ -4,7 +4,7 @@
 
 <img src="media/Customer-360-Annotated-1-Customer-Health.png" alt="Customer Health page, annotated"/>
 
-▶️ **[Watch the walkthrough](media/Customer-360-Walkthrough.mp4)** &nbsp;·&nbsp; 📄 **[Read the case study (PDF)](docs/TanAnalytics-Case-Study-Customer-360.pdf)**
+▶️ **[Watch the 83-second walkthrough](media/Customer-360-Live-Walkthrough.mp4)**: a screen recording of the live report in Microsoft Fabric &nbsp;·&nbsp; 📄 **[Read the case study (PDF)](docs/TanAnalytics-Case-Study-Customer-360.pdf)**
 
 | | |
 |---|---|

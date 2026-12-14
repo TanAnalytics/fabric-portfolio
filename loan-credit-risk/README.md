@@ -4,7 +4,7 @@
 
 <img src="media/Loan-Credit-Risk-Annotated-1-Portfolio.png" alt="Portfolio page, annotated"/>
 
-▶️ **[Watch the walkthrough](media/Loan-Credit-Risk-Walkthrough.mp4)** &nbsp;·&nbsp; 📄 **[Read the case study (PDF)](docs/TanAnalytics-Case-Study-Loan-Credit-Risk.pdf)**
+▶️ **[Watch the 88-second walkthrough](media/Loan-Credit-Risk-Live-Walkthrough.mp4)**: a screen recording of the live report in Microsoft Fabric &nbsp;·&nbsp; 📄 **[Read the case study (PDF)](docs/TanAnalytics-Case-Study-Loan-Credit-Risk.pdf)**
 
 | | |
 |---|---|
