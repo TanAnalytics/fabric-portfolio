@@ -1,0 +1,60 @@
+table Roll
+	lineageTag: 5c032d57-9cb2-52d3-995a-e9be7e55e08b
+
+	measure 'Roll Balance' = VAR d = MAX(Month[month_end]) RETURN CALCULATE(SUM(Roll[balance]), FILTER(ALL(Month), Month[month_end] > EOMONTH(d, -12) && Month[month_end] < d))
+		formatString: \£#,0
+		lineageTag: bb188de4-f7d0-5ea1-8fa7-95e159d91c2e
+
+	/// Share of balance in each bucket that moves to each bucket the next month, over the 11 month-on-month moves of the last 12 months
+	measure 'Roll Rate' = VAR r = IF(NOT ISBLANK(SELECTEDVALUE('Roll To'[to_bucket])) && NOT ISBLANK(SELECTEDVALUE('Roll From'[from_bucket])), DIVIDE(COALESCE([Roll Balance], 0), CALCULATE([Roll Balance], REMOVEFILTERS('Roll To')))) RETURN IF(r >= 0.005, r)
+		formatString: 0%
+		lineageTag: 2524e5d4-20c8-5cb9-a58a-77e1f3d712a5
+
+	measure 'Roll Fill' = VAR f = SELECTEDVALUE('Roll From'[from_order]) VAR t = SELECTEDVALUE('Roll To'[to_order]) VAR v = COALESCE([Roll Rate], 0) VAR a = 0.06 + POWER(MIN(v, 1), 0.55) * 0.85 VAR h = "0123456789ABCDEF" RETURN SWITCH(TRUE(), t < f || (f = 0 && t = 0) || t = 6, "#" & MID(h, INT(ROUND(12 + (34 - 12) * a, 0) / 16) + 1, 1) & MID(h, MOD(ROUND(12 + (34 - 12) * a, 0), 16) + 1, 1) & MID(h, INT(ROUND(20 + (211 - 20) * a, 0) / 16) + 1, 1) & MID(h, MOD(ROUND(20 + (211 - 20) * a, 0), 16) + 1, 1) & MID(h, INT(ROUND(36 + (238 - 36) * a, 0) / 16) + 1, 1) & MID(h, MOD(ROUND(36 + (238 - 36) * a, 0), 16) + 1, 1), t = f, "#" & MID(h, INT(ROUND(12 + (167 - 12) * a, 0) / 16) + 1, 1) & MID(h, MOD(ROUND(12 + (167 - 12) * a, 0), 16) + 1, 1) & MID(h, INT(ROUND(20 + (139 - 20) * a, 0) / 16) + 1, 1) & MID(h, MOD(ROUND(20 + (139 - 20) * a, 0), 16) + 1, 1) & MID(h, INT(ROUND(36 + (250 - 36) * a, 0) / 16) + 1, 1) & MID(h, MOD(ROUND(36 + (250 - 36) * a, 0), 16) + 1, 1), "#" & MID(h, INT(ROUND(12 + (251 - 12) * a, 0) / 16) + 1, 1) & MID(h, MOD(ROUND(12 + (251 - 12) * a, 0), 16) + 1, 1) & MID(h, INT(ROUND(20 + (59 - 20) * a, 0) / 16) + 1, 1) & MID(h, MOD(ROUND(20 + (59 - 20) * a, 0), 16) + 1, 1) & MID(h, INT(ROUND(36 + (94 - 36) * a, 0) / 16) + 1, 1) & MID(h, MOD(ROUND(36 + (94 - 36) * a, 0), 16) + 1, 1))
+		lineageTag: a6e415eb-3806-5748-a8fe-7110a86734c4
+
+	measure 'Roll Font' = VAR v = COALESCE([Roll Rate], 0) RETURN IF(0.06 + POWER(MIN(v, 1), 0.55) * 0.85 > 0.6, "#060A13", IF(v < 0.005, "#0C1424", "#E6EEF8"))
+		lineageTag: 084cf1bc-723d-5acb-8b08-a52fda9cb46b
+
+	column loan_id
+		dataType: string
+		isHidden
+		lineageTag: a832c8de-7fac-5ef4-9e09-33121ae1045f
+		summarizeBy: none
+		sourceColumn: loan_id
+
+	column month_key
+		dataType: int64
+		isHidden
+		lineageTag: bd47f097-fe1d-5f0b-83b4-e0c069974761
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column from_bucket
+		dataType: string
+		isHidden
+		lineageTag: 38b21331-4acd-5f0c-ac2b-4daf27ae9e4d
+		summarizeBy: none
+		sourceColumn: from_bucket
+
+	column to_bucket
+		dataType: string
+		isHidden
+		lineageTag: a79c1d73-59ba-5bad-9360-9434d1d21388
+		summarizeBy: none
+		sourceColumn: to_bucket
+
+	column balance
+		dataType: decimal
+		isHidden
+		lineageTag: c2e9428e-9294-5ae4-ab26-926ad3780751
+		summarizeBy: none
+		sourceColumn: balance
+
+	partition Roll = entity
+		mode: directLake
+		source
+			entityName: gold_fact_roll
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

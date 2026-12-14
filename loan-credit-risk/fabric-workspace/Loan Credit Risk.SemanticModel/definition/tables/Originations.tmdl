@@ -1,0 +1,83 @@
+table Originations
+	lineageTag: 8503de97-17d6-547e-89de-df15f42a762b
+
+	/// Principal advanced in the as-at year to date
+	measure 'New Lending YTD' = VAR k = MAX(Month[month_key]) RETURN CALCULATE(SUM(Originations[principal]), FILTER(ALL(Month), Month[year] = INT(k / 100) && Month[month_key] <= k))
+		formatString: \£#,0
+		lineageTag: ff52278d-9eff-55e5-954f-d5741c63fdf4
+
+	measure 'New Loans YTD' = VAR k = MAX(Month[month_key]) RETURN CALCULATE(COUNTROWS(Originations), FILTER(ALL(Month), Month[year] = INT(k / 100) && Month[month_key] <= k))
+		formatString: #,0
+		lineageTag: fb31e682-6025-553e-90c0-0bffc68c7695
+
+	measure 'New Lending YoY' = VAR k = MAX(Month[month_key]) VAR p = CALCULATE(SUM(Originations[principal]), FILTER(ALL(Month), Month[year] = INT(k / 100) - 1 && Month[month_key] <= k - 100)) RETURN DIVIDE([New Lending YTD] - p, p)
+		formatString: 0%
+		lineageTag: d10cab26-4895-570e-b31b-11e2c2e75aa9
+
+	measure 'New Lending YoY Label' = VAR x = [New Lending YoY] RETURN IF(x >= 0, "▲ ", "▼ ") & FORMAT(ABS(x), "0%") & " YoY"
+		lineageTag: 2745c186-4950-5b07-a70f-018d7d2d2b8c
+
+	measure 'New Lending Value Label' = "£" & FORMAT([New Lending YTD] / 1e6, "0.0") & "m"
+		lineageTag: c053d7b3-5bd6-51c4-8e4c-eb134d7f29cf
+
+	measure 'New Lending Label' = FORMAT([New Loans YTD], "#,0") & " loans · avg £" & FORMAT(DIVIDE([New Lending YTD], [New Loans YTD]), "#,0")
+		lineageTag: 6a58c207-9656-50c3-b07a-781a0ce32acb
+
+	/// Principal-weighted APR on new loans
+	measure 'Avg APR YTD' = VAR k = MAX(Month[month_key]) RETURN CALCULATE(DIVIDE(SUMX(Originations, Originations[apr] * Originations[principal]), SUM(Originations[principal])), FILTER(ALL(Month), Month[year] = INT(k / 100) && Month[month_key] <= k))
+		formatString: 0.0%
+		lineageTag: 2257ad16-d01a-5e36-bdd4-3c9c2c3ccdb5
+
+	measure 'Monthly Lending' = SUM(Originations[principal])
+		formatString: \£#,0
+		lineageTag: d2212594-9fb8-571f-868d-a5181c597538
+
+	column loan_id
+		dataType: string
+		isHidden
+		lineageTag: c4c7f782-26dc-5976-989a-d7fea04c14ea
+		summarizeBy: none
+		sourceColumn: loan_id
+
+	column month_key
+		dataType: int64
+		isHidden
+		lineageTag: 61f770f8-b40d-5976-bb15-20596665a602
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column origination_date
+		dataType: dateTime
+		isHidden
+		lineageTag: 8ad7af0f-94e6-5a72-a2bb-afaba26d45d0
+		summarizeBy: none
+		sourceColumn: origination_date
+
+	column principal
+		dataType: decimal
+		isHidden
+		lineageTag: aba2b3d0-0027-592d-9357-7fb046dd2fe4
+		summarizeBy: none
+		sourceColumn: principal
+
+	column apr
+		dataType: double
+		isHidden
+		lineageTag: 1093783f-baee-5b83-bd03-9f228e70bebd
+		summarizeBy: none
+		sourceColumn: apr
+
+	column risk_grade
+		dataType: string
+		isHidden
+		lineageTag: e36e4ba6-44ee-5aa4-bc1f-f3dc8017f61b
+		summarizeBy: none
+		sourceColumn: risk_grade
+
+	partition Originations = entity
+		mode: directLake
+		source
+			entityName: gold_fact_originations
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

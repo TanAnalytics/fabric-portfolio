@@ -1,0 +1,68 @@
+relationship 424b8b6b-33ff-5781-92d8-1af8c23bc417
+	fromColumn: 'Loan Month'.loan_id
+	toColumn: Loan.loan_id
+
+relationship 306ec1e9-bec8-5649-83a5-8621db890748
+	fromColumn: 'Loan Month'.month_key
+	toColumn: Month.month_key
+
+relationship 189513bc-c57c-599c-a715-88b12f2161dd
+	fromColumn: 'Loan Month'.arrears_bucket
+	toColumn: Bucket.arrears_bucket
+
+relationship b23bef45-6766-5484-9370-77b100ead8b7
+	fromColumn: 'Loan Month'.ifrs9_stage
+	toColumn: Stage.ifrs9_stage
+
+relationship 340e57b1-62f6-562e-80c5-10a18dbf308e
+	fromColumn: Loan.risk_grade
+	toColumn: Grade.risk_grade
+
+relationship 6490344f-8fa5-5d97-bae9-774eb440c4e8
+	fromColumn: Loan.channel
+	toColumn: Channel.channel
+
+relationship f226319a-c641-55a4-b8be-37f112ee6f94
+	fromColumn: Roll.loan_id
+	toColumn: Loan.loan_id
+
+relationship 676da354-f69d-598c-8fd6-9f3d3ca71ea3
+	fromColumn: Roll.month_key
+	toColumn: Month.month_key
+
+relationship a17ad229-00fc-5b1b-8d38-9b3220f02387
+	fromColumn: Roll.from_bucket
+	toColumn: 'Roll From'.from_bucket
+
+relationship 909b8159-0830-5f12-ba7f-b1bc3d51279a
+	fromColumn: Roll.to_bucket
+	toColumn: 'Roll To'.to_bucket
+
+relationship 3a248de4-6826-599d-b9d2-cfd358e12ab1
+	fromColumn: Originations.loan_id
+	toColumn: Loan.loan_id
+
+relationship be46986e-7b1e-5405-825b-62d78208f562
+	fromColumn: Originations.month_key
+	toColumn: Month.month_key
+
+relationship 60fe5521-150b-520b-ba03-8067b85d9974
+	fromColumn: Applications.month_key
+	toColumn: Month.month_key
+
+relationship b21f6859-f9ce-5dc8-9ca7-72e0fd6e60eb
+	fromColumn: Applications.channel
+	toColumn: Channel.channel
+
+relationship 2b3cc0ee-8b0b-5479-94dc-ba27941f94b7
+	fromColumn: Recoveries.loan_id
+	toColumn: Loan.loan_id
+
+relationship ba4fc4e7-2284-5408-91a0-cfcf7bb49514
+	fromColumn: Recoveries.month_key
+	toColumn: Month.month_key
+
+relationship 5b3543d9-453c-5b87-be74-6bd1b8e4eaef
+	fromColumn: 'Risk Params'.risk_grade
+	toColumn: Grade.risk_grade
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Loan Credit Risk"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "06e3df36-7684-93bc-42bb-0f59b2e66779"
+  }
+}

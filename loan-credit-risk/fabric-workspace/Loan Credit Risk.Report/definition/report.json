@@ -1,0 +1,79 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/1.0.0/schema.json",
+  "themeCollection": {
+    "customTheme": {
+      "name": "TanAnalyticsLoan.json",
+      "reportVersionAtImport": "5.55",
+      "type": "RegisteredResources"
+    }
+  },
+  "layoutOptimization": "None",
+  "resourcePackages": [
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "TanAnalyticsLoan.json",
+          "path": "TanAnalyticsLoan.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "TanAnalyticsLogoDark.png",
+          "path": "TanAnalyticsLogoDark.png",
+          "type": "Image"
+        },
+        {
+          "name": "BgLoan.png",
+          "path": "BgLoan.png",
+          "type": "Image"
+        },
+        {
+          "name": "HeaderLoan.png",
+          "path": "HeaderLoan.png",
+          "type": "Image"
+        },
+        {
+          "name": "RuleLoan.png",
+          "path": "RuleLoan.png",
+          "type": "Image"
+        },
+        {
+          "name": "Strip22D3EE.png",
+          "path": "Strip22D3EE.png",
+          "type": "Image"
+        },
+        {
+          "name": "StripA78BFA.png",
+          "path": "StripA78BFA.png",
+          "type": "Image"
+        },
+        {
+          "name": "StripF472B6.png",
+          "path": "StripF472B6.png",
+          "type": "Image"
+        },
+        {
+          "name": "StripA3E635.png",
+          "path": "StripA3E635.png",
+          "type": "Image"
+        },
+        {
+          "name": "StripFBBF24.png",
+          "path": "StripFBBF24.png",
+          "type": "Image"
+        },
+        {
+          "name": "StripFB3B5E.png",
+          "path": "StripFB3B5E.png",
+          "type": "Image"
+        },
+        {
+          "name": "Strip3B82F6.png",
+          "path": "Strip3B82F6.png",
+          "type": "Image"
+        }
+      ]
+    }
+  ]
+}

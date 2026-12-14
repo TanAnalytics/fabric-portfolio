@@ -1,0 +1,62 @@
+table 'Risk Params'
+	lineageTag: c941d8d9-00f3-58a1-844d-a12b50085deb
+
+	/// 1 - recoveries / balance at default, defaults up to Dec 2023
+	measure 'Loss Given Default' = AVERAGE('Risk Params'[lgd])
+		formatString: 0%
+		lineageTag: a82b6f69-4eef-593d-bcee-240a3c91e806
+
+	measure 'LGD Label' = "after 24 months of recoveries"
+		lineageTag: 286728ff-d283-57a4-902f-611302d1479e
+
+	/// Share of up-to-date loans at Dec 2023 that defaulted within 12 months
+	measure 'PD 12m' = AVERAGE('Risk Params'[pd_12m])
+		formatString: 0.0%
+		lineageTag: cc0162cd-6626-51b9-b4b0-33f08c263e2a
+
+	/// Share of 1-90 dpd loans at Dec 2023 that defaulted within 24 months
+	measure 'PD Lifetime' = AVERAGE('Risk Params'[pd_lifetime])
+		formatString: 0%
+		lineageTag: 639cf944-7b93-5c1e-b9d0-c8d5643d69d7
+
+	measure 'Coverage Colour' = VAR c = [ECL Coverage] RETURN SWITCH(TRUE(), ISBLANK(c), BLANK(), c > 0.055, "#FB3B5E", c > 0.028, "#FBBF24", "#22D3EE")
+		lineageTag: a2e71f60-00ed-5aa7-aaad-92308a84b57b
+
+	column risk_grade
+		dataType: string
+		isHidden
+		lineageTag: b12430b0-1e72-5867-82f3-2dbb05149dd0
+		summarizeBy: none
+		sourceColumn: risk_grade
+
+	column pd_12m
+		dataType: double
+		isHidden
+		formatString: 0.0%
+		lineageTag: e7cc7d23-cb9e-5720-b47b-4d4ceb77355a
+		summarizeBy: none
+		sourceColumn: pd_12m
+
+	column pd_lifetime
+		dataType: double
+		isHidden
+		formatString: 0%
+		lineageTag: 3544a227-b1f4-5359-97b6-ae575982573d
+		summarizeBy: none
+		sourceColumn: pd_lifetime
+
+	column lgd
+		dataType: double
+		isHidden
+		formatString: 0%
+		lineageTag: 665b177d-35c6-53f4-ba83-e1a4bd76939f
+		summarizeBy: none
+		sourceColumn: lgd
+
+	partition 'Risk Params' = entity
+		mode: directLake
+		source
+			entityName: gold_pd_lgd
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

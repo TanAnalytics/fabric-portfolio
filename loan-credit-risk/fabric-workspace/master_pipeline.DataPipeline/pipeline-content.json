@@ -1,0 +1,63 @@
+{
+  "properties": {
+    "description": "Loan credit risk medallion: Bronze ingest (seeded generator) -> Silver clean + DQ -> Gold (IFRS 9 ECL, roll rates, vintages), each on success",
+    "activities": [
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "909743de-d7a7-82a2-42c6-dde6bfc133e8",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 60
+        },
+        "name": "Bronze_Ingest",
+        "dependsOn": []
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "26ffc8c3-f7c9-b2ec-4a89-a37c9afc7a2a",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 60
+        },
+        "name": "Silver_Clean",
+        "dependsOn": [
+          {
+            "activity": "Bronze_Ingest",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "837908f8-0e81-b268-4fce-9847d6806bf1",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 60
+        },
+        "name": "Gold_Model",
+        "dependsOn": [
+          {
+            "activity": "Silver_Clean",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

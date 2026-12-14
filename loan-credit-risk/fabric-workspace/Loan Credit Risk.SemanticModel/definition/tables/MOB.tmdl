@@ -1,0 +1,16 @@
+table MOB
+	lineageTag: 8b815f53-b1fb-57f1-a22d-e9a10d9ba18a
+
+	column months_on_book
+		dataType: int64
+		lineageTag: 60336898-3ba4-5609-a69a-ee8de658e76e
+		summarizeBy: none
+		sourceColumn: months_on_book
+
+	partition MOB = entity
+		mode: directLake
+		source
+			entityName: gold_dim_mob
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

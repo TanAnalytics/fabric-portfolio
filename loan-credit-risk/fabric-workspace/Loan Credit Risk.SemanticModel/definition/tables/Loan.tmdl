@@ -1,0 +1,151 @@
+table Loan
+	lineageTag: c188a0fb-cbe2-59e8-964c-2dbbf4fb9d1b
+
+	/// Cumulative principal of loans that defaulted by each month on book, as % of principal lent in the vintage
+	measure 'Cum Default Pct' = VAR m = MAX(MOB[months_on_book]) VAR v = SELECTEDVALUE(Loan[vintage_year]) VAR y = INT(MAX(Month[month_key]) / 100) VAR mx = MIN((y - v) * 12 + 6, 60) RETURN IF(NOT ISBLANK(v) && m <= mx && v <= y, DIVIDE(COALESCE(CALCULATE(SUM(Loan[principal]), Loan[is_defaulted] = TRUE(), Loan[mob_at_default] <= m), 0), SUM(Loan[principal])))
+		formatString: 0.0%
+		lineageTag: 0f08fb3a-8999-5caf-a18a-8996d5580f86
+
+	/// Share of loans that have defaulted
+	measure 'Default Rate' = DIVIDE(CALCULATE(COUNTROWS(Loan), Loan[is_defaulted] = TRUE()), COUNTROWS(Loan))
+		formatString: 0.0%
+		lineageTag: f15441d8-e289-53db-b890-ebebfbc51880
+
+	column loan_id
+		dataType: string
+		lineageTag: aa7bcd72-c903-55e2-8046-95701a7c2804
+		summarizeBy: none
+		sourceColumn: loan_id
+
+	column application_id
+		dataType: string
+		isHidden
+		lineageTag: 4150900d-dd35-5176-b98a-cff3beffd1ef
+		summarizeBy: none
+		sourceColumn: application_id
+
+	column origination_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 98e80a60-3910-5196-8484-f88085f0a30c
+		summarizeBy: none
+		sourceColumn: origination_date
+
+	column vintage_year
+		dataType: int64
+		formatString: 0
+		lineageTag: ea0a907a-cd4a-5f35-9458-d0e7e9acc960
+		summarizeBy: none
+		sourceColumn: vintage_year
+
+	column principal
+		dataType: decimal
+		isHidden
+		formatString: \£#,0
+		lineageTag: a71ef767-1d97-571c-b45f-4ab780619e37
+		summarizeBy: none
+		sourceColumn: principal
+
+	column term_months
+		dataType: int64
+		lineageTag: 318208e7-3f37-53a0-98d2-381528f6fdbf
+		summarizeBy: none
+		sourceColumn: term_months
+
+	column apr
+		dataType: double
+		isHidden
+		formatString: 0.0%
+		lineageTag: 5f46c538-f19f-52df-8b3b-920719431b18
+		summarizeBy: none
+		sourceColumn: apr
+
+	column monthly_instalment
+		dataType: decimal
+		isHidden
+		formatString: \£#,0
+		lineageTag: 5e10803c-ec99-552a-9369-cf8ad0ae7bac
+		summarizeBy: none
+		sourceColumn: monthly_instalment
+
+	column risk_grade
+		dataType: string
+		isHidden
+		lineageTag: a4fcfd54-3565-525b-b86b-b1804b4e6589
+		summarizeBy: none
+		sourceColumn: risk_grade
+
+	column channel
+		dataType: string
+		isHidden
+		lineageTag: 8b95ff67-e9cc-50fe-bf61-6cf0da1ea251
+		summarizeBy: none
+		sourceColumn: channel
+
+	column purpose
+		dataType: string
+		lineageTag: c82c8412-db3e-5048-a87e-14bfdb7af1c5
+		summarizeBy: none
+		sourceColumn: purpose
+
+	column region
+		dataType: string
+		lineageTag: 4d8d86b8-a305-5af8-85bb-7ae477a1970e
+		summarizeBy: none
+		sourceColumn: region
+
+	column credit_score
+		dataType: int64
+		lineageTag: d02c8ebc-64c1-5454-828f-0475e394b91c
+		summarizeBy: none
+		sourceColumn: credit_score
+
+	column score_band
+		dataType: string
+		lineageTag: 145b8169-3145-55c3-a6b7-e4a9424eded1
+		summarizeBy: none
+		sourceColumn: score_band
+		sortByColumn: score_band_order
+
+	column score_band_order
+		dataType: int64
+		isHidden
+		lineageTag: 10fca483-3670-50d6-9991-c8eb682b1b71
+		summarizeBy: none
+		sourceColumn: score_band_order
+
+	column is_defaulted
+		dataType: boolean
+		isHidden
+		lineageTag: 4f966133-8975-56ed-8c85-16e500fffde3
+		summarizeBy: none
+		sourceColumn: is_defaulted
+
+	column default_month
+		dataType: dateTime
+		isHidden
+		lineageTag: 6c8e2c49-d622-5a43-a225-de33bf070a47
+		summarizeBy: none
+		sourceColumn: default_month
+
+	column mob_at_default
+		dataType: int64
+		isHidden
+		lineageTag: 5410e227-ea22-5e3b-a5ab-63b789365309
+		summarizeBy: none
+		sourceColumn: mob_at_default
+
+	column default_balance
+		dataType: decimal
+		isHidden
+		lineageTag: 1bb41c7f-24cc-5f52-aba2-0c4ea1a4966a
+		summarizeBy: none
+		sourceColumn: default_balance
+
+	partition Loan = entity
+		mode: directLake
+		source
+			entityName: gold_dim_loan
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

@@ -1,0 +1,38 @@
+table Recoveries
+	lineageTag: 300517aa-13cf-592b-a908-0f8a1b68fd18
+
+	column loan_id
+		dataType: string
+		isHidden
+		lineageTag: 13fc3845-d0fa-5a84-8c17-8641c178d2e2
+		summarizeBy: none
+		sourceColumn: loan_id
+
+	column month_key
+		dataType: int64
+		isHidden
+		lineageTag: 509219c0-5360-5985-83c0-916e8c88cd40
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column recovery_month
+		dataType: dateTime
+		isHidden
+		lineageTag: d533825d-bdca-5fa9-83c8-2953666767c7
+		summarizeBy: none
+		sourceColumn: recovery_month
+
+	column amount_recovered
+		dataType: decimal
+		isHidden
+		lineageTag: 8bf2904f-823d-5248-80ac-fb337d4cf3bf
+		summarizeBy: none
+		sourceColumn: amount_recovered
+
+	partition Recoveries = entity
+		mode: directLake
+		source
+			entityName: gold_fact_recoveries
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

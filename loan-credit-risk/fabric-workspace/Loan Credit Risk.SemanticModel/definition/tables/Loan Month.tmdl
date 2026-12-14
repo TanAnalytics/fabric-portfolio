@@ -1,0 +1,261 @@
+table 'Loan Month'
+	lineageTag: d960c7c8-113c-5690-a75f-90c190330534
+
+	measure 'As At Label' = VAR d = MAX(Month[month_end]) RETURN "as at " & FORMAT(d, "dd mmm yyyy")
+		lineageTag: 03bf5e04-c661-56b0-9da0-4108b7990ef1
+
+	/// Outstanding balance of live loans (up to date or 1-120 days past due) at the as-at month-end
+	measure 'Gross Book' = VAR k = MAX(Month[month_key]) RETURN CALCULATE(SUM('Loan Month'[balance]), 'Loan Month'[is_live] = TRUE(), Month[month_key] = k)
+		formatString: \£#,0
+		lineageTag: f8232c81-ba6b-5e79-8fe5-128cec08ff5d
+
+	measure 'Live Loans' = VAR k = MAX(Month[month_key]) RETURN CALCULATE(COUNTROWS('Loan Month'), 'Loan Month'[is_live] = TRUE(), Month[month_key] = k)
+		formatString: #,0
+		lineageTag: 79560d5e-2115-5d2e-8acf-97d5f564cb54
+
+	measure 'Live Loans Label' = FORMAT([Live Loans], "#,0") & " live loans"
+		lineageTag: 007f814e-7db1-5052-8f12-9b7f794a8ad8
+
+	/// Change in gross book versus 12 months earlier
+	measure 'Book YoY' = VAR k = MAX(Month[month_key]) VAR p = CALCULATE([Gross Book], Month[month_key] = k - 100) RETURN DIVIDE([Gross Book] - p, p)
+		formatString: 0%
+		lineageTag: 9dd2fced-8074-5d41-bea3-7b5c45c831c4
+
+	measure 'Book YoY Label' = VAR x = [Book YoY] RETURN IF(x >= 0, "▲ ", "▼ ") & FORMAT(ABS(x), "0%") & " YoY"
+		lineageTag: cf35105a-17b7-5d2c-8d0c-8767b41cb62a
+
+	measure 'Gross Book Label' = "£" & FORMAT([Gross Book] / 1e6, "0.0") & "m"
+		lineageTag: aa71239c-7cbe-5ecc-9dfe-973a339da7ee
+
+	measure 'ECL Label' = "£" & FORMAT([ECL Provision] / 1e6, "0.0") & "m"
+		lineageTag: 3e3e58e6-1115-5f06-a320-56a10bc6a316
+
+	measure 'Stage 1 Book Label' = "£" & FORMAT([Stage 1 Book] / 1e6, "0.0") & "m"
+		lineageTag: da46322f-d788-5e21-ac27-5e5c1f81cd52
+
+	measure 'Stage 2 Book Label' = "£" & FORMAT([Stage 2 Book] / 1e6, "0.0") & "m"
+		lineageTag: b4e69152-51be-5fa0-a94a-6a81e7a59cba
+
+	measure 'Stage 3 Book Label' = "£" & FORMAT([Stage 3 Book] / 1e6, "0.0") & "m"
+		lineageTag: 66454dd1-2960-5a36-8b21-7b791604bd67
+
+	measure 'Write-offs Label' = "£" & FORMAT([Net Write-offs YTD] / 1e6, "0.0") & "m"
+		lineageTag: 4f14bccd-1869-51c9-99dc-7f9b91c76e48
+
+	measure 'Arrears 30 Balance' = VAR k = MAX(Month[month_key]) RETURN CALCULATE(SUM('Loan Month'[balance]), 'Loan Month'[arrears_bucket] IN {"31-60", "61-90", "91-120"}, Month[month_key] = k)
+		formatString: \£#,0
+		lineageTag: d1d771a2-b842-5022-ae99-5b6120dbe3f5
+
+	measure 'Arrears 90 Balance' = VAR k = MAX(Month[month_key]) RETURN CALCULATE(SUM('Loan Month'[balance]), 'Loan Month'[arrears_bucket] = "91-120", Month[month_key] = k)
+		formatString: \£#,0
+		lineageTag: 06abd552-9192-5d9d-b3df-b0734086f6d1
+
+	/// Balance more than 30 days past due as % of the gross book
+	measure 'Arrears 30 Pct' = DIVIDE(COALESCE([Arrears 30 Balance], 0), [Gross Book])
+		formatString: 0.00%
+		lineageTag: 137a8feb-41ed-5476-8821-5bd9491f295c
+
+	/// Balance 91-120 days past due as % of the gross book
+	measure 'Arrears 90 Pct' = DIVIDE(COALESCE([Arrears 90 Balance], 0), [Gross Book])
+		formatString: 0.00%
+		lineageTag: 82c61019-dde8-5013-80fe-36bd5f26f825
+
+	measure 'Arrears 90 Label' = "£" & FORMAT([Arrears 90 Balance] / 1e6, "0.0") & "m balance"
+		lineageTag: 9bf1ed5c-c937-5e1a-bd2f-eab3544d1da3
+
+	/// Share of balance in any arrears bucket
+	measure 'Arrears Pct Of Book' = DIVIDE([Gross Book] - CALCULATE([Gross Book], 'Loan Month'[arrears_bucket] = "Current"), [Gross Book])
+		formatString: 0.0%
+		lineageTag: 78a681a0-ab86-5ff1-867d-fe60f8fe5d1e
+
+	measure 'Arrears 30 Peak Label' = VAR k = MAX(Month[month_key]) VAR t = ADDCOLUMNS(FILTER(ALL(Month), Month[month_key] <= k), "@a", [Arrears 30 Pct]) VAR pk = MAXX(t, [@a]) VAR m = MAXX(TOPN(1, t, [@a], DESC), Month[month_label]) RETURN "peak " & FORMAT(pk, "0.0%") & " · " & m
+		lineageTag: d333dc63-a3ae-5470-ae12-b2942d984a38
+
+	measure 'Arrears 30 Fall Label' = VAR k = MAX(Month[month_key]) VAR pk = MAXX(FILTER(ALL(Month), Month[month_key] <= k), [Arrears 30 Pct]) RETURN "▼ " & FORMAT((pk - [Arrears 30 Pct]) * 100, "0.0") & "pp"
+		lineageTag: 45693963-c361-5ea9-a3db-33c4ff725888
+
+	/// Board risk appetite for 30+ days arrears (illustrative)
+	measure 'Risk Appetite' = 0.035
+		formatString: 0.0%
+		lineageTag: 0ed2f374-10f6-5c92-84cd-547c0080051d
+
+	measure 'Gauge Max' = 0.06
+		formatString: 0.0%
+		lineageTag: 42ccae07-50ab-55a0-a059-3ae4ee8a8dba
+
+	measure 'Appetite Headroom Label' = VAR hd = [Risk Appetite] - [Arrears 30 Pct] RETURN IF(hd >= 0, "headroom " & FORMAT(hd * 100, "0.00") & "pp · within appetite", "breach " & FORMAT(-hd * 100, "0.00") & "pp · above appetite")
+		lineageTag: 037c0c40-f64f-5b51-a5f4-852e8b24d782
+
+	measure 'Headroom Colour' = IF([Risk Appetite] >= [Arrears 30 Pct], "#A3E635", "#FB3B5E")
+		lineageTag: 2fe6908a-0ebb-5600-bc9a-525515aaac86
+
+	/// Expected credit loss = balance x PD x LGD
+	measure 'ECL Provision' = VAR k = MAX(Month[month_key]) RETURN CALCULATE(SUM('Loan Month'[ecl]), 'Loan Month'[is_live] = TRUE(), Month[month_key] = k)
+		formatString: \£#,0
+		lineageTag: 315ff5ce-f7c3-5590-a754-5caa84cbccf1
+
+	measure 'ECL Coverage' = DIVIDE([ECL Provision], [Gross Book])
+		formatString: 0.0%
+		lineageTag: 2f4cb0a9-95ad-5bcd-a5bc-141e79f99c55
+
+	measure 'ECL Coverage Label' = FORMAT([ECL Coverage], "0.0%") & " coverage of book"
+		lineageTag: 85b7e0c9-cae3-52a6-8b7a-b307563667ff
+
+	measure 'Stage Share Label' = FORMAT(DIVIDE([Gross Book], CALCULATE([Gross Book], REMOVEFILTERS(Stage))), "0.0%") & " of book · " & FORMAT([ECL Coverage], IF([ECL Coverage] < 0.1, "0.0%", "0%")) & " cover"
+		lineageTag: c92e5980-8026-5533-8e56-3d520652e36c
+
+	measure 'Stage 1 Book' = CALCULATE([Gross Book], Stage[ifrs9_stage] = "Stage 1")
+		formatString: \£#,0
+		lineageTag: 2517d101-1e89-5dd2-9fb8-69ad9df6a7b7
+
+	measure 'Stage 2 Book' = CALCULATE([Gross Book], Stage[ifrs9_stage] = "Stage 2")
+		formatString: \£#,0
+		lineageTag: 97e10d95-b4ab-5d42-83d3-4aceba9b452d
+
+	measure 'Stage 3 Book' = CALCULATE([Gross Book], Stage[ifrs9_stage] = "Stage 3")
+		formatString: \£#,0
+		lineageTag: 3643dd6e-5452-5077-90d5-b9c3998b1686
+
+	measure 'Stage 1 Label' = CALCULATE([Stage Share Label], Stage[ifrs9_stage] = "Stage 1")
+		lineageTag: 80730cbf-ccff-5878-b494-8acfb58cfc02
+
+	measure 'Stage 2 Label' = CALCULATE([Stage Share Label], Stage[ifrs9_stage] = "Stage 2")
+		lineageTag: d7ba8f8c-b0d2-586c-ba1b-54eac8e5c33f
+
+	measure 'Stage 3 Label' = CALCULATE([Stage Share Label], Stage[ifrs9_stage] = "Stage 3")
+		lineageTag: 8bb4af45-54c5-556b-ac0f-a915ea5aac05
+
+	measure 'ECL Share' = DIVIDE([ECL Provision], CALCULATE([ECL Provision], REMOVEFILTERS(Stage)))
+		formatString: 0%
+		lineageTag: bb52d59a-3247-542a-89b8-1a808ffc15a0
+
+	/// Balance at default for loans defaulting in the as-at year
+	measure 'Defaults YTD' = VAR k = MAX(Month[month_key]) RETURN CALCULATE(SUM('Loan Month'[balance]), 'Loan Month'[is_default] = TRUE(), FILTER(ALL(Month), Month[year] = INT(k / 100) && Month[month_key] <= k))
+		formatString: \£#,0
+		lineageTag: f0211ace-a436-53b6-a5e5-008abdc958c2
+
+	measure 'Recoveries YTD' = VAR k = MAX(Month[month_key]) RETURN CALCULATE(SUM(Recoveries[amount_recovered]), FILTER(ALL(Month), Month[year] = INT(k / 100) && Month[month_key] <= k))
+		formatString: \£#,0
+		lineageTag: e76eebf6-2d6a-57b5-8536-7f30813bf304
+
+	/// Defaulted balance less cash recovered, in the as-at year
+	measure 'Net Write-offs YTD' = [Defaults YTD] - [Recoveries YTD]
+		formatString: \£#,0
+		lineageTag: 17bd4ef3-7302-53ff-94bb-949f0d298104
+
+	measure 'Avg Book YTD' = VAR k = MAX(Month[month_key]) RETURN AVERAGEX(FILTER(ALL(Month), Month[year] = INT(k / 100) && Month[month_key] <= k), [Gross Book])
+		formatString: \£#,0
+		lineageTag: 96e677fc-201c-588a-95fe-ac6b7ada64e6
+
+	measure 'Write-off Label' = FORMAT(DIVIDE([Net Write-offs YTD], [Avg Book YTD]), "0.0%") & " of average book"
+		lineageTag: 0fdd2ded-afee-57b1-b056-ec668f33863c
+
+	measure 'Monthly Book' = [Gross Book] / 1e6
+		formatString: 0.0
+		lineageTag: 7197d1c2-708b-5f8b-a1b2-676e73e4805c
+
+	column loan_id
+		dataType: string
+		isHidden
+		lineageTag: 374a073f-261d-50a3-84fb-8cf7bb9ef23b
+		summarizeBy: none
+		sourceColumn: loan_id
+
+	column month_key
+		dataType: int64
+		isHidden
+		lineageTag: ef5262da-e3b9-59fb-9fac-d31351fedf2f
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column snapshot_month
+		dataType: dateTime
+		isHidden
+		lineageTag: afda67c5-52de-53ca-be47-f426a2480145
+		summarizeBy: none
+		sourceColumn: snapshot_month
+
+	column months_on_book
+		dataType: int64
+		isHidden
+		lineageTag: 9608f749-a4f0-5474-9e32-e4dd71e3bc15
+		summarizeBy: none
+		sourceColumn: months_on_book
+
+	column balance
+		dataType: decimal
+		isHidden
+		lineageTag: 115be62a-aa9a-55f6-9b09-1598a5c809ff
+		summarizeBy: none
+		sourceColumn: balance
+
+	column payment_received
+		dataType: decimal
+		isHidden
+		lineageTag: 223dc2f5-b93f-5035-99d2-463ccf9420c7
+		summarizeBy: none
+		sourceColumn: payment_received
+
+	column arrears_bucket
+		dataType: string
+		isHidden
+		lineageTag: 36a8dfea-88ab-5d9c-92fc-b5c45e846730
+		summarizeBy: none
+		sourceColumn: arrears_bucket
+
+	column arrears_amount
+		dataType: decimal
+		isHidden
+		lineageTag: 8e2f120b-0f6b-58a7-9324-d75d9612b5b0
+		summarizeBy: none
+		sourceColumn: arrears_amount
+
+	column is_live
+		dataType: boolean
+		isHidden
+		lineageTag: 332d9fb7-3c69-5237-8a39-534f5db6e982
+		summarizeBy: none
+		sourceColumn: is_live
+
+	column is_default
+		dataType: boolean
+		isHidden
+		lineageTag: 5db50f27-baa4-54b9-9312-89e31a4ced93
+		summarizeBy: none
+		sourceColumn: is_default
+
+	column ifrs9_stage
+		dataType: string
+		isHidden
+		lineageTag: 3c50589b-1b64-5308-a3fd-a575efa2cf46
+		summarizeBy: none
+		sourceColumn: ifrs9_stage
+
+	column pd
+		dataType: double
+		isHidden
+		lineageTag: 9bc41b4b-b3b1-5c48-8576-a4da4b8e0a1f
+		summarizeBy: none
+		sourceColumn: pd
+
+	column lgd
+		dataType: double
+		isHidden
+		lineageTag: 54eb9383-5655-53db-ab0d-735a2b6b08ef
+		summarizeBy: none
+		sourceColumn: lgd
+
+	column ecl
+		dataType: decimal
+		isHidden
+		lineageTag: 4092bbd8-41ab-5a90-adc7-17bfa4b9cf39
+		summarizeBy: none
+		sourceColumn: ecl
+
+	partition 'Loan Month' = entity
+		mode: directLake
+		source
+			entityName: gold_fact_loan_month
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

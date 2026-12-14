@@ -1,0 +1,31 @@
+table Grade
+	lineageTag: 14ac8d13-0acb-5d45-992a-77be29985532
+
+	column grade_order
+		dataType: int64
+		isHidden
+		lineageTag: 3622c0b5-05f1-50cb-a7e9-8cd39494354e
+		summarizeBy: none
+		sourceColumn: grade_order
+
+	column risk_grade
+		dataType: string
+		lineageTag: 35291e5a-88a8-5285-b45a-6027963a07a6
+		summarizeBy: none
+		sourceColumn: risk_grade
+		sortByColumn: grade_order
+
+	column grade_label
+		dataType: string
+		lineageTag: 79860a88-fe9f-58ee-8a12-5e89a2238a9d
+		summarizeBy: none
+		sourceColumn: grade_label
+		sortByColumn: grade_order
+
+	partition Grade = entity
+		mode: directLake
+		source
+			entityName: gold_dim_grade
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

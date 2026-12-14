@@ -1,0 +1,94 @@
+table Applications
+	lineageTag: 80ff4dc6-399d-5044-955d-a84ddc168c79
+
+	measure 'Applications YTD' = VAR k = MAX(Month[month_key]) RETURN CALCULATE(COUNTROWS(Applications), FILTER(ALL(Month), Month[year] = INT(k / 100) && Month[month_key] <= k))
+		formatString: #,0
+		lineageTag: 67f972c6-e852-5cb9-abd7-9973d4c41763
+
+	measure 'Approval Rate YTD' = VAR k = MAX(Month[month_key]) RETURN CALCULATE(DIVIDE(CALCULATE(COUNTROWS(Applications), Applications[is_approved] = TRUE()), COUNTROWS(Applications)), FILTER(ALL(Month), Month[year] = INT(k / 100) && Month[month_key] <= k))
+		formatString: 0%
+		lineageTag: 8e865fdc-b2e6-5815-8b68-76ae8d5fe9da
+
+	measure 'Applications Label' = FORMAT([Applications YTD], "#,0") & " applications"
+		lineageTag: 55e49a88-5eed-59f7-9afb-062115816c09
+
+	measure 'Monthly Approval Rate' = DIVIDE(CALCULATE(COUNTROWS(Applications), Applications[is_approved] = TRUE()), COUNTROWS(Applications))
+		formatString: 0%
+		lineageTag: 02ad2467-ec92-52f7-b1db-b82ac3b0cb3f
+
+	column application_id
+		dataType: string
+		isHidden
+		lineageTag: ab422c45-1501-5089-b683-f20f10a07763
+		summarizeBy: none
+		sourceColumn: application_id
+
+	column month_key
+		dataType: int64
+		isHidden
+		lineageTag: a6c1276b-3886-5a8d-a65a-360f5a60f1bb
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column application_date
+		dataType: dateTime
+		isHidden
+		lineageTag: 0263f3e9-25d8-5e6d-9e20-9dcd7e58acbe
+		summarizeBy: none
+		sourceColumn: application_date
+
+	column channel
+		dataType: string
+		isHidden
+		lineageTag: 24a5740f-5490-50e8-923d-419998dab421
+		summarizeBy: none
+		sourceColumn: channel
+
+	column decision
+		dataType: string
+		lineageTag: 595c57aa-3d7e-5b44-9d5b-79d3915e9991
+		summarizeBy: none
+		sourceColumn: decision
+
+	column is_approved
+		dataType: boolean
+		isHidden
+		lineageTag: 2b4cddad-20f1-5bd5-bfbc-1cff86215557
+		summarizeBy: none
+		sourceColumn: is_approved
+
+	column amount_requested
+		dataType: decimal
+		isHidden
+		lineageTag: bf5f1f5b-7f04-59c4-9680-e15c062fa88c
+		summarizeBy: none
+		sourceColumn: amount_requested
+
+	column credit_score
+		dataType: int64
+		isHidden
+		lineageTag: 65ad799b-fb23-5346-b546-779beed118ec
+		summarizeBy: none
+		sourceColumn: credit_score
+
+	column loan_id
+		dataType: string
+		isHidden
+		lineageTag: 7a28af7d-5f4d-5073-a9cb-47729093bd06
+		summarizeBy: none
+		sourceColumn: loan_id
+
+	column principal
+		dataType: decimal
+		isHidden
+		lineageTag: cc3cb295-46f3-5c42-b9f2-b74469ff9eaf
+		summarizeBy: none
+		sourceColumn: principal
+
+	partition Applications = entity
+		mode: directLake
+		source
+			entityName: gold_fact_applications
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

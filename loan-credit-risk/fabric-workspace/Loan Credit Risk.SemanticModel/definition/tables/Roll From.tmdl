@@ -1,0 +1,24 @@
+table 'Roll From'
+	lineageTag: adf0c0ac-cfb9-598f-ae5f-d654c78166d5
+
+	column from_order
+		dataType: int64
+		isHidden
+		lineageTag: ee4e053a-051e-5da3-aba7-53eb7f1d96c2
+		summarizeBy: none
+		sourceColumn: from_order
+
+	column from_bucket
+		dataType: string
+		lineageTag: 00d9c36c-2b35-575a-8f49-7c088909e494
+		summarizeBy: none
+		sourceColumn: from_bucket
+		sortByColumn: from_order
+
+	partition 'Roll From' = entity
+		mode: directLake
+		source
+			entityName: gold_dim_roll_from
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

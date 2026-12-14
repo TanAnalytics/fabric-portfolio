@@ -1,0 +1,24 @@
+table Channel
+	lineageTag: eda29e61-0e4e-533e-bdc4-96c4305b9e93
+
+	column channel_order
+		dataType: int64
+		isHidden
+		lineageTag: e05ac294-923f-56bb-8769-e533060c1524
+		summarizeBy: none
+		sourceColumn: channel_order
+
+	column channel
+		dataType: string
+		lineageTag: 8a2e23a0-d2fe-51d5-a9f7-622b7a34aa98
+		summarizeBy: none
+		sourceColumn: channel
+		sortByColumn: channel_order
+
+	partition Channel = entity
+		mode: directLake
+		source
+			entityName: gold_dim_channel
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

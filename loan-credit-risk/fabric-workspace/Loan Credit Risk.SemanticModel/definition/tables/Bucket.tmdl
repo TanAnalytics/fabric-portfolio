@@ -1,0 +1,38 @@
+table Bucket
+	lineageTag: 0b967197-d1ef-5716-a335-45ffbb1f7a94
+
+	column bucket_order
+		dataType: int64
+		isHidden
+		lineageTag: db3b2ac7-3944-56eb-b02d-0a2b8869479d
+		summarizeBy: none
+		sourceColumn: bucket_order
+
+	column arrears_bucket
+		dataType: string
+		lineageTag: 6948c3a9-5235-551c-a922-eb35547f3aba
+		summarizeBy: none
+		sourceColumn: arrears_bucket
+		sortByColumn: bucket_order
+
+	column is_live
+		dataType: boolean
+		isHidden
+		lineageTag: d272ad4a-aaaa-523c-a1a1-540aaaab7d21
+		summarizeBy: none
+		sourceColumn: is_live
+
+	column ifrs9_stage
+		dataType: string
+		isHidden
+		lineageTag: 37363389-e377-5bfe-8d59-762b2d750df6
+		summarizeBy: none
+		sourceColumn: ifrs9_stage
+
+	partition Bucket = entity
+		mode: directLake
+		source
+			entityName: gold_dim_bucket
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

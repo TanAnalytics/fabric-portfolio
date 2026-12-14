@@ -1,0 +1,31 @@
+table Stage
+	lineageTag: ffe3f2d4-0588-577c-9539-9efbe6418100
+
+	column stage_order
+		dataType: int64
+		isHidden
+		lineageTag: 695bb14f-a6f9-53c2-964c-a70b5c0253f7
+		summarizeBy: none
+		sourceColumn: stage_order
+
+	column ifrs9_stage
+		dataType: string
+		lineageTag: 3be91254-2ff3-5d0a-8235-b2c7abe1c000
+		summarizeBy: none
+		sourceColumn: ifrs9_stage
+		sortByColumn: stage_order
+
+	column stage_label
+		dataType: string
+		lineageTag: c73d52bf-1b7d-5934-901d-1d446f476cea
+		summarizeBy: none
+		sourceColumn: stage_label
+		sortByColumn: stage_order
+
+	partition Stage = entity
+		mode: directLake
+		source
+			entityName: gold_dim_stage
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+
