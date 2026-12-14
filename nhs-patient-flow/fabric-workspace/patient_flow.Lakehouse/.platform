@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Lakehouse",
+    "displayName": "patient_flow"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6b888f8a-4c02-bc62-45d6-32955ea9f447"
+  }
+}

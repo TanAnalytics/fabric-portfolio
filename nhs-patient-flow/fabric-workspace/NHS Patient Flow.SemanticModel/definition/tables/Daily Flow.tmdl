@@ -1,0 +1,183 @@
+table 'Daily Flow'
+	lineageTag: 9edee1cd-21d7-5d1a-b4e5-75a5cb900243
+
+	/// G&A bed occupancy at midnight: occupied beds / beds open (core beds, plus escalation beds December to March), averaged over the days
+	measure 'Bed Occupancy' = DIVIDE(SUM('Daily Flow'[occupied]), SUM('Daily Flow'[available_beds]))
+		formatString: 0.0%
+		lineageTag: e92565cc-43df-5879-8d27-5aed71cc42fe
+
+	/// Latest published England G&A occupancy (KH03, quarterly) at or before the selected month
+	measure 'England Occupancy' = VAR k = MAX(Period[month_key]) VAR q = CALCULATE(MAX('England Beds'[month_key]), REMOVEFILTERS(Period), 'England Beds'[month_key] <= k) RETURN CALCULATE(AVERAGE('England Beds'[eng_ga_occupancy]), REMOVEFILTERS(Period), 'England Beds'[month_key] = q)
+		formatString: 0.0%
+		lineageTag: be75f177-8b03-5e57-9b8a-8d36ee93666c
+
+	measure 'Occupancy Sub Label' = VAR k = MAX(Period[month_key]) VAR q = CALCULATE(MAX('England Beds'[month_key]), REMOVEFILTERS(Period), 'England Beds'[month_key] <= k) RETURN "England " & FORMAT([England Occupancy], "0.0%") & " (KH03, " & CALCULATE(MAX('England Beds'[quarter_label]), REMOVEFILTERS(Period), 'England Beds'[month_key] = q) & ")"
+		lineageTag: b709c75c-1842-5f4e-a2a4-dedf2dbdcc19
+
+	measure 'Occupancy Label' = FORMAT([Bed Occupancy], "0.0%")
+		lineageTag: 0caf7483-3705-56cf-9be1-28ad94655bfc
+
+	/// 92% is the occupancy ceiling used in NHS planning
+	measure 'Occupancy Chip' = IF([Bed Occupancy] > 0.92, "ABOVE 92%", "≤ 92%")
+		lineageTag: 93a85093-f334-5086-a76d-877d9d87c7c4
+
+	measure 'Occupancy Chip Colour' = IF([Bed Occupancy] > 0.92, "#F59E0B", "#16A34A")
+		lineageTag: 3c83f8e9-57d3-50ae-aa4d-1b577133c382
+
+	/// Patients at midnight who no longer meet the criteria to reside (medically optimised) but are still in a bed
+	measure 'Delayed Discharges per Day' = DIVIDE(SUM('Daily Flow'[nctr]), [Days In Period])
+		formatString: #,0
+		lineageTag: c7f4c943-9495-51c8-aea5-d32cc878e6dd
+
+	measure 'NCTR Sub Label' = "patients a day · " & FORMAT(DIVIDE(SUM('Daily Flow'[nctr]), SUM('Daily Flow'[occupied])), "0%") & " of occupied beds"
+		lineageTag: db5616ce-4bd6-5898-9c23-d6f72f15295b
+
+	/// Patients at midnight who have been in hospital 21 days or more
+	measure 'Long Stay per Day' = DIVIDE(SUM('Daily Flow'[long_stay_21]), [Days In Period])
+		formatString: #,0
+		lineageTag: 73fc1716-cae9-5561-a8b6-769b6c1b68e6
+
+	/// Average admissions on each weekday, financial year to date
+	measure 'Admissions per Day FYTD' = VAR k = MAX(Period[month_key]) VAR fy = MAX(Period[fy_start_year]) RETURN CALCULATE(AVERAGE('Daily Flow'[admissions]), REMOVEFILTERS(Period), Period[fy_start_year] = fy, Period[month_key] <= k)
+		formatString: #,0
+		lineageTag: e663c75c-f784-54e9-be23-1c93c93b0a68
+
+	/// Average discharges on each weekday, financial year to date
+	measure 'Discharges per Day FYTD' = VAR k = MAX(Period[month_key]) VAR fy = MAX(Period[fy_start_year]) RETURN CALCULATE(AVERAGE('Daily Flow'[discharges]), REMOVEFILTERS(Period), Period[fy_start_year] = fy, Period[month_key] <= k)
+		formatString: #,0
+		lineageTag: 01b9b967-0cc1-5d13-8fac-ceedcd7b8a36
+
+	/// Average discharges on a Saturday or Sunday as a share of an average weekday
+	measure 'Weekend Discharge Rate' = DIVIDE(CALCULATE(AVERAGE('Daily Flow'[discharges]), 'Date'[is_weekend] = TRUE()), CALCULATE(AVERAGE('Daily Flow'[discharges]), 'Date'[is_weekend] = FALSE()))
+		formatString: 0%
+		lineageTag: 2bc498aa-cb8c-5729-9765-3928ba36a6d9
+
+	measure 'Weekend Rate Label' = FORMAT([Weekend Discharge Rate], "0%")
+		lineageTag: 2e2bd0ba-7136-5066-b1d9-e38e1f705b22
+
+	measure 'Beds Label' = FORMAT(SUM(Ward[core_beds]), "#,0") & " G&A beds · " & COUNTROWS(Ward) & " wards"
+		lineageTag: 4b887d30-19c6-5036-8b4e-47a84af365a5
+
+	/// 7-day rolling average G&A occupancy
+	measure 'Trend Occupancy 7d' = VAR k = MAX(Period[month_key]) VAR d = SELECTEDVALUE('Trend Date'[date]) VAR km = SELECTEDVALUE('Trend Date'[month_key]) RETURN IF(NOT ISBLANK(d) && km <= k, CALCULATE(SUM('Daily Flow'[occupancy_7d]), REMOVEFILTERS(Period), 'Daily Flow'[date] = d))
+		formatString: 0.0%
+		lineageTag: 7b509308-0d27-5299-b852-f2b617c3de92
+
+	/// England G&A occupancy for the quarter (KH03)
+	measure 'Trend England Occupancy' = VAR k = MAX(Period[month_key]) VAR km = SELECTEDVALUE('Trend Date'[month_key]) VAR qk = INT(km / 100) * 100 + ROUNDUP(MOD(km, 100) / 3, 0) * 3 RETURN IF(NOT ISBLANK(km) && km <= k, CALCULATE(AVERAGE('England Beds'[eng_ga_occupancy]), REMOVEFILTERS(Period), 'England Beds'[month_key] = qk))
+		formatString: 0.0%
+		lineageTag: 0e6511f0-42b6-55c3-a41c-822b296374fd
+
+	measure 'Planning Ceiling' = 0.92
+		formatString: 0%
+		lineageTag: 81ece24f-801e-5ec9-9fef-8b478dd420dc
+
+	/// Monthly G&A occupancy
+	measure 'Trend Occupancy' = VAR k = MAX(Period[month_key]) VAR ki = MAX(Period[month_index]) VAR m = SELECTEDVALUE('Trend Month'[month_key]) VAR mi = SELECTEDVALUE('Trend Month'[month_index]) RETURN IF(NOT ISBLANK(m) && m <= k, CALCULATE([Bed Occupancy], REMOVEFILTERS(Period), Period[month_key] = m))
+		formatString: 0.0%
+		lineageTag: 10b1ef3f-d344-501a-9583-08547111e4ef
+
+	/// Exit block: log-linear fit of monthly 12-hour waits on occupancy; how many times 12-hour waits multiply when occupancy rises 3 points (e.g. 92% to 95%)
+	measure 'Exit Block Multiplier' = VAR k = MAX(Period[month_key]) VAR t = FILTER(ADDCOLUMNS(CALCULATETABLE(VALUES(Period[month_key]), REMOVEFILTERS(Period), Period[month_key] <= k), "@x", VAR mk = Period[month_key] RETURN CALCULATE([Bed Occupancy], REMOVEFILTERS(Period), Period[month_key] = mk) * 100, "@y", VAR mk = Period[month_key] RETURN CALCULATE([Pct Over 12h], REMOVEFILTERS(Period), Period[month_key] = mk)), [@y] > 0) VAR fit = LINESTX(t, LN(MAX([@y], 0.003)), [@x]) RETURN EXP(MAXX(fit, [Slope1]) * 3)
+		formatString: 0.0
+		lineageTag: 2edf4c31-2572-5047-b2c6-d41e6bb6fd1c
+
+	measure 'Exit Block Label' = "92% → 95% occupancy:  12-hour waits ×" & FORMAT([Exit Block Multiplier], "0.0")
+		lineageTag: 29f7b9ca-8bca-5c35-bc53-dd5cbf840fb1
+
+	measure 'Spark Occupancy' = VAR k = MAX(Period[month_key]) VAR ki = MAX(Period[month_index]) VAR m = SELECTEDVALUE('Trend Month'[month_key]) VAR mi = SELECTEDVALUE('Trend Month'[month_index]) RETURN IF(NOT ISBLANK(m) && mi <= ki && mi > ki - 18, CALCULATE([Bed Occupancy], REMOVEFILTERS(Period), Period[month_key] = m))
+		formatString: 0.0%
+		lineageTag: 5c69c215-909f-52eb-b792-b7eb251ba5a9
+
+	measure 'Spark NCTR' = VAR k = MAX(Period[month_key]) VAR ki = MAX(Period[month_index]) VAR m = SELECTEDVALUE('Trend Month'[month_key]) VAR mi = SELECTEDVALUE('Trend Month'[month_index]) RETURN IF(NOT ISBLANK(m) && mi <= ki && mi > ki - 18, CALCULATE([Delayed Discharges per Day], REMOVEFILTERS(Period), Period[month_key] = m))
+		formatString: #,0
+		lineageTag: 8985175c-f935-5c06-bb97-bbaaeb4afd00
+
+	measure 'Spark Long Stay' = VAR k = MAX(Period[month_key]) VAR ki = MAX(Period[month_index]) VAR m = SELECTEDVALUE('Trend Month'[month_key]) VAR mi = SELECTEDVALUE('Trend Month'[month_index]) RETURN IF(NOT ISBLANK(m) && mi <= ki && mi > ki - 18, CALCULATE([Long Stay per Day], REMOVEFILTERS(Period), Period[month_key] = m))
+		formatString: #,0
+		lineageTag: 4706c648-b8e1-5fa3-8530-7e432d16b755
+
+	column date
+		dataType: dateTime
+		isHidden
+		lineageTag: 01045780-11e7-5eac-9ec7-eca8e103005f
+		summarizeBy: none
+		sourceColumn: date
+
+	column month_key
+		dataType: int64
+		isHidden
+		lineageTag: 5c9232d9-3df8-5062-83fe-bd1ee8d4cf9a
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column occupied
+		dataType: int64
+		isHidden
+		lineageTag: 12ef1ca7-477f-5dcd-970a-d4ae12af0262
+		summarizeBy: none
+		sourceColumn: occupied
+
+	column nctr
+		dataType: int64
+		isHidden
+		lineageTag: dc6a91ba-3e20-5aa8-a6ce-f0358714f1a0
+		summarizeBy: none
+		sourceColumn: nctr
+
+	column long_stay_21
+		dataType: int64
+		isHidden
+		lineageTag: a87f5434-b3b4-57fa-8e2b-ada596c5eb36
+		summarizeBy: none
+		sourceColumn: long_stay_21
+
+	column admissions
+		dataType: int64
+		isHidden
+		lineageTag: d59a6030-adc1-58d1-a7bc-7bf52c694ccd
+		summarizeBy: none
+		sourceColumn: admissions
+
+	column discharges
+		dataType: int64
+		isHidden
+		lineageTag: e0726c0e-cbc0-503f-8d83-1cf1ca0f0801
+		summarizeBy: none
+		sourceColumn: discharges
+
+	column discharges_before_noon
+		dataType: int64
+		isHidden
+		lineageTag: d18477c4-0971-5555-a7a9-0c56c21b1dbd
+		summarizeBy: none
+		sourceColumn: discharges_before_noon
+
+	column available_beds
+		dataType: int64
+		isHidden
+		lineageTag: b9ad0d06-dcf7-575d-9cda-095e056002c3
+		summarizeBy: none
+		sourceColumn: available_beds
+
+	column occupancy
+		dataType: double
+		isHidden
+		lineageTag: 3823aa95-20cd-5e71-a695-90c18f4955c2
+		summarizeBy: none
+		sourceColumn: occupancy
+
+	column occupancy_7d
+		dataType: double
+		isHidden
+		lineageTag: d44eb258-a400-58f8-be66-e320725632eb
+		summarizeBy: none
+		sourceColumn: occupancy_7d
+
+	partition 'Daily Flow' = entity
+		mode: directLake
+		source
+			entityName: gold_fact_daily
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

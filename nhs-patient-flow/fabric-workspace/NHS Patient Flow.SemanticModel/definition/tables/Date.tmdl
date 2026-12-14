@@ -1,0 +1,52 @@
+table Date
+	lineageTag: 50bb4999-1e4a-5df8-b7e5-fee8544b2a53
+
+	column date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: cecf12b4-c3d7-5939-ba9e-8939c706d7db
+		summarizeBy: none
+		sourceColumn: date
+
+	column month_key
+		dataType: int64
+		isHidden
+		lineageTag: 8a0163ad-7399-5743-a09e-151b117a0da2
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column weekday_num
+		dataType: int64
+		isHidden
+		lineageTag: 932f150b-19e5-511f-866e-8b6c78efeec0
+		summarizeBy: none
+		sourceColumn: weekday_num
+
+	column weekday
+		dataType: string
+		lineageTag: 1c107f17-3d63-5287-a233-84e33fc52b2f
+		summarizeBy: none
+		sourceColumn: weekday
+		sortByColumn: weekday_num
+
+	column is_weekend
+		dataType: boolean
+		isHidden
+		lineageTag: bf12387e-3210-501b-81d4-f2e78220f64c
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	column is_winter
+		dataType: boolean
+		isHidden
+		lineageTag: c792de94-29af-5bbf-9bfc-7ca20ac05cad
+		summarizeBy: none
+		sourceColumn: is_winter
+
+	partition Date = entity
+		mode: directLake
+		source
+			entityName: gold_dim_date
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

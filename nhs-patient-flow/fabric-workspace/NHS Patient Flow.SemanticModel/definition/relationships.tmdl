@@ -1,0 +1,76 @@
+relationship 958d1dfb-1cd8-55f8-b88a-165d540baa7f
+	fromColumn: Attendances.month_key
+	toColumn: Period.month_key
+
+relationship e3c42006-2103-55a8-a367-e860f3031e6d
+	fromColumn: Attendances.arrival_date
+	toColumn: Date.date
+
+relationship 8c55ff95-b2b8-53e8-8148-f1988cc333cb
+	fromColumn: Attendances.arrival_hour
+	toColumn: Hour.hour
+
+relationship 7dca7638-0df6-50d2-b9ea-a1e50d7c8077
+	fromColumn: Attendances.triage_category
+	toColumn: Triage.triage_category
+
+relationship 084bd27b-55ec-5fc4-8b38-ef52da0f0298
+	fromColumn: Attendances.pathway
+	toColumn: Pathway.pathway
+
+relationship 7606da2e-bf02-56ed-b3fb-d6fffcd52231
+	fromColumn: Attendances.time_band
+	toColumn: 'Time Band'.time_band
+
+relationship 754c11a1-dc3a-5d2b-966e-120eb73844a1
+	fromColumn: Attendances.dept_type
+	toColumn: Department.dept_type
+
+relationship 6f459386-b43f-508a-b721-d1569827fbd1
+	fromColumn: 'Bed Census'.month_key
+	toColumn: Period.month_key
+
+relationship 3c06b160-0c54-5518-9db5-e02e81cd4e73
+	fromColumn: 'Bed Census'.date
+	toColumn: Date.date
+
+relationship e8c4a997-395a-56ab-8327-1af21347cecb
+	fromColumn: 'Bed Census'.ward_id
+	toColumn: Ward.ward_id
+
+relationship 8346d93a-639c-5552-b420-3f088ab031e2
+	fromColumn: 'Bed Census'.specialty
+	toColumn: Specialty.specialty
+
+relationship 3f7de934-b531-5636-b6ad-773937b572e9
+	fromColumn: 'Daily Flow'.month_key
+	toColumn: Period.month_key
+
+relationship ec7dc67b-9d6a-54e8-bba8-d3cce9d1a45e
+	fromColumn: 'Daily Flow'.date
+	toColumn: Date.date
+
+relationship 21822a9d-4192-5156-989c-f1806c6ab9ce
+	fromColumn: Discharges.month_key
+	toColumn: Period.month_key
+
+relationship 9bd476b1-a2f1-5e12-90df-842d0a36411c
+	fromColumn: Discharges.discharge_date
+	toColumn: Date.date
+
+relationship 77fd4754-399a-5ad1-b599-67fbb5cecaa9
+	fromColumn: Discharges.specialty
+	toColumn: Specialty.specialty
+
+relationship 3152863d-0efe-5dc2-9b67-aca9a5af14ca
+	fromColumn: Discharges.ward_id
+	toColumn: Ward.ward_id
+
+relationship 7989a4fe-dc8c-5235-8b39-884971a95c1e
+	fromColumn: 'England AE'.month_key
+	toColumn: Period.month_key
+
+relationship 5a8487b5-87c2-51cc-a9c6-fb3ca43e02a4
+	fromColumn: 'England Beds'.month_key
+	toColumn: Period.month_key
+

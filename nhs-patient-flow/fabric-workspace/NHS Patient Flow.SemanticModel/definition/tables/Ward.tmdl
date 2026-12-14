@@ -1,0 +1,41 @@
+table Ward
+	lineageTag: 70b1ce95-4320-5df3-abf7-c88e84305a59
+
+	column ward_id
+		dataType: string
+		isHidden
+		lineageTag: 03e14158-45ce-5dbc-96e2-31f721128dd6
+		summarizeBy: none
+		sourceColumn: ward_id
+
+	column ward_name
+		dataType: string
+		lineageTag: 0906e6d3-0a71-5dae-96e4-c88801ed2c4b
+		summarizeBy: none
+		sourceColumn: ward_name
+
+	column ward_specialty
+		dataType: string
+		lineageTag: 0e35dc6c-2e63-5e55-86e5-e79ecaa04922
+		summarizeBy: none
+		sourceColumn: ward_specialty
+
+	column core_beds
+		dataType: int64
+		lineageTag: 1817bd31-73ee-5e1e-bd7e-304d63c31c0a
+		summarizeBy: none
+		sourceColumn: core_beds
+
+	column escalation_beds
+		dataType: int64
+		lineageTag: 19df1832-9a87-58e1-a89e-9a1eaa5e20d0
+		summarizeBy: none
+		sourceColumn: escalation_beds
+
+	partition Ward = entity
+		mode: directLake
+		source
+			entityName: gold_dim_ward
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

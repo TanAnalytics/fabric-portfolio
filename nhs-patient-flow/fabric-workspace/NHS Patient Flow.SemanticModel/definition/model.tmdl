@@ -1,0 +1,26 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+ref table Period
+ref table Date
+ref table 'Trend Month'
+ref table 'Trend Date'
+ref table Hour
+ref table Triage
+ref table Pathway
+ref table 'Time Band'
+ref table Department
+ref table Ward
+ref table Specialty
+ref table Attendances
+ref table 'Bed Census'
+ref table 'Daily Flow'
+ref table Discharges
+ref table 'England AE'
+ref table 'England Beds'
+

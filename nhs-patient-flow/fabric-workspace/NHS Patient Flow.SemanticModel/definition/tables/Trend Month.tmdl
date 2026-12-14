@@ -1,0 +1,58 @@
+table 'Trend Month'
+	lineageTag: 03be03da-aa34-5a49-9040-023c91905399
+
+	column month_key
+		dataType: int64
+		isHidden
+		lineageTag: c6e7a893-0cdf-53cc-bd97-fcf4cc0944cf
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column month_start
+		dataType: dateTime
+		formatString: mmm yy
+		lineageTag: 80d557c1-fbe8-55dc-b3d2-e4d67b8d0ff0
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column month_label
+		dataType: string
+		lineageTag: 90d46689-f657-5828-84b3-8ab95c24886e
+		summarizeBy: none
+		sourceColumn: month_label
+		sortByColumn: month_key
+
+	column month_short
+		dataType: string
+		lineageTag: ac1e1207-3896-510b-baf7-e4af0642a326
+		summarizeBy: none
+		sourceColumn: month_short
+		sortByColumn: month_key
+
+	column month_index
+		dataType: int64
+		isHidden
+		lineageTag: 3ca78157-e186-5165-8ae9-41752a53fdd6
+		summarizeBy: none
+		sourceColumn: month_index
+
+	column fy_label
+		dataType: string
+		lineageTag: be1811dc-bde4-57d2-9964-5f78c07b9fe2
+		summarizeBy: none
+		sourceColumn: fy_label
+
+	column ae_4h_target
+		dataType: double
+		isHidden
+		lineageTag: e21c1df9-a4c5-5997-9706-c3fb03e0d24e
+		summarizeBy: none
+		sourceColumn: ae_4h_target
+
+	partition 'Trend Month' = entity
+		mode: directLake
+		source
+			entityName: gold_dim_trend_month
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

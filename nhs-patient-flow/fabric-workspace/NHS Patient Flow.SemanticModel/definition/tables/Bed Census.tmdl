@@ -1,0 +1,86 @@
+table 'Bed Census'
+	lineageTag: 0e22d902-2013-5c24-9b1a-f06e481dace9
+
+	/// Beds a day occupied by patients with no criteria to reside, by the patient's specialty or ward
+	measure 'Delayed Beds' = DIVIDE(SUM('Bed Census'[nctr]), [Days In Period])
+		formatString: #,0
+		lineageTag: 054d4ea0-09b5-5afa-b416-c8e8a74ffc21
+
+	/// Average patients in the ward at midnight
+	measure 'Ward Occupied' = DIVIDE(SUM('Bed Census'[occupied]), [Days In Period])
+		formatString: #,0
+		lineageTag: 5d75e8d3-04da-5e8e-a5fe-693aeb628338
+
+	/// Average midnight occupancy against the ward's core beds; above 100% means escalation beds were open
+	measure 'Ward Occupancy' = DIVIDE([Ward Occupied], SUM(Ward[core_beds]))
+		formatString: 0%
+		lineageTag: d1992fbd-97c9-5fe7-b5a0-7ff6705ef9cc
+
+	measure 'Ward Delayed' = DIVIDE(SUM('Bed Census'[nctr]), [Days In Period])
+		formatString: #,0
+		lineageTag: a44e78b6-4104-59d1-b415-e27ab24f68fa
+
+	/// Core beds, plus escalation beds where the ward has them
+	measure 'Ward Beds Label' = VAR c = SUM(Ward[core_beds]) VAR e = SUM(Ward[escalation_beds]) RETURN IF(HASONEVALUE(Ward[ward_id]), c & IF(e > 0, "+" & e), FORMAT(c, "#,0"))
+		lineageTag: fc6d6dce-8b63-59f6-b1bb-664bf3a89ace
+
+	/// Red: escalation beds open (over 100% of core); amber: 92-100%; green: below 92%
+	measure 'Ward Colour' = VAR r = [Ward Occupancy] RETURN IF(r >= 1, "#DC2626", IF(r >= 0.92, "#F59E0B", "#16A34A"))
+		lineageTag: 5fcdb2b1-7de2-56ef-9a51-deffb6562637
+
+	column date
+		dataType: dateTime
+		isHidden
+		lineageTag: 91d13102-7b3a-5305-8917-054ad2ab710e
+		summarizeBy: none
+		sourceColumn: date
+
+	column ward_id
+		dataType: string
+		isHidden
+		lineageTag: 3263ab51-6f5c-52eb-adbd-cca227bf5917
+		summarizeBy: none
+		sourceColumn: ward_id
+
+	column specialty
+		dataType: string
+		isHidden
+		lineageTag: c583b39d-baf4-5ba9-99de-7a93c3326a99
+		summarizeBy: none
+		sourceColumn: specialty
+
+	column occupied
+		dataType: int64
+		isHidden
+		lineageTag: 64ad06ab-88d2-50fa-8fb2-92225c0d1c0a
+		summarizeBy: none
+		sourceColumn: occupied
+
+	column nctr
+		dataType: int64
+		isHidden
+		lineageTag: 93b44036-2fa0-53b2-ac19-99d56579253b
+		summarizeBy: none
+		sourceColumn: nctr
+
+	column long_stay_21
+		dataType: int64
+		isHidden
+		lineageTag: e807aec8-e0cc-5c9d-905f-b9c588011d4e
+		summarizeBy: none
+		sourceColumn: long_stay_21
+
+	column month_key
+		dataType: int64
+		isHidden
+		lineageTag: ba4ff61d-43cc-538b-a879-48818f9058a5
+		summarizeBy: none
+		sourceColumn: month_key
+
+	partition 'Bed Census' = entity
+		mode: directLake
+		source
+			entityName: gold_fact_bed_day
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

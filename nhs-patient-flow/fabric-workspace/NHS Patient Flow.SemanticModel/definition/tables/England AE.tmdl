@@ -1,0 +1,52 @@
+table 'England AE'
+	lineageTag: adee7983-f06d-5066-bab3-23bf134b1752
+
+	column month_key
+		dataType: int64
+		isHidden
+		lineageTag: e6b0b067-c653-59ef-8fd8-daeaf2a05c9c
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column eng_pct_4h_all
+		dataType: double
+		isHidden
+		lineageTag: 46de82aa-25a0-5b10-a687-f00674eae6c9
+		summarizeBy: none
+		sourceColumn: eng_pct_4h_all
+
+	column eng_pct_4h_type1
+		dataType: double
+		isHidden
+		lineageTag: 5ab5299c-143a-55f7-b775-4563c8d99257
+		summarizeBy: none
+		sourceColumn: eng_pct_4h_type1
+
+	column eng_type1_attendances
+		dataType: double
+		isHidden
+		lineageTag: 48ff9c56-f81b-566e-9c50-1eb47452f328
+		summarizeBy: none
+		sourceColumn: eng_type1_attendances
+
+	column eng_total_attendances
+		dataType: double
+		isHidden
+		lineageTag: a010d74d-edf4-5db4-9810-ba2dc27f3b3d
+		summarizeBy: none
+		sourceColumn: eng_total_attendances
+
+	column eng_12h_dta_waits
+		dataType: double
+		isHidden
+		lineageTag: 10df5045-145c-53f8-90c1-38008d1192a1
+		summarizeBy: none
+		sourceColumn: eng_12h_dta_waits
+
+	partition 'England AE' = entity
+		mode: directLake
+		source
+			entityName: gold_bench_england_ae
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

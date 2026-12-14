@@ -1,0 +1,94 @@
+table Period
+	lineageTag: f9c1fdbb-bbf3-573e-a7ee-7a1dccbd9ca4
+
+	column month_key
+		dataType: int64
+		isHidden
+		lineageTag: 870f0948-1958-561a-a7ae-1f4e9c473c51
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column month_start
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 18c59b46-c222-5e5c-b41f-f90d1fc980e5
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column month_end
+		dataType: dateTime
+		isHidden
+		lineageTag: 9877b16b-bb02-5d03-a70c-ab91c863c52d
+		summarizeBy: none
+		sourceColumn: month_end
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 72a858d4-6423-5690-a584-5be48c2b2527
+		summarizeBy: none
+		sourceColumn: year
+
+	column month_label
+		dataType: string
+		lineageTag: ce381727-c174-5b46-bb5d-8edf3c8eece6
+		summarizeBy: none
+		sourceColumn: month_label
+		sortByColumn: month_key
+
+	column month_short
+		dataType: string
+		lineageTag: 8a94f3ad-fccf-54ea-a8e5-92d91351e564
+		summarizeBy: none
+		sourceColumn: month_short
+		sortByColumn: month_key
+
+	column fy_start_year
+		dataType: int64
+		isHidden
+		lineageTag: 35fdbfa1-01f8-5385-8491-1b35ed92c69e
+		summarizeBy: none
+		sourceColumn: fy_start_year
+
+	column fy_label
+		dataType: string
+		lineageTag: 5536b2d4-baff-5f01-b908-0ad4081f55f9
+		summarizeBy: none
+		sourceColumn: fy_label
+		sortByColumn: fy_start_year
+
+	column days_in_month
+		dataType: int64
+		isHidden
+		lineageTag: 530301ed-99b1-55f0-b4a9-3d3cedb172b1
+		summarizeBy: none
+		sourceColumn: days_in_month
+
+	column is_winter
+		dataType: boolean
+		isHidden
+		lineageTag: a8546b3e-38f5-56a4-8546-48ca9eda32c9
+		summarizeBy: none
+		sourceColumn: is_winter
+
+	column ae_4h_target
+		dataType: double
+		formatString: 0%
+		lineageTag: 36524d67-bd9b-5bc0-82fd-45ecdc5d99ec
+		summarizeBy: none
+		sourceColumn: ae_4h_target
+
+	column month_index
+		dataType: int64
+		isHidden
+		lineageTag: 7c5fb0fa-12f2-574f-8aac-c15da3d5dd64
+		summarizeBy: none
+		sourceColumn: month_index
+
+	partition Period = entity
+		mode: directLake
+		source
+			entityName: gold_dim_month
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

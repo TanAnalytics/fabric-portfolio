@@ -1,0 +1,24 @@
+table Hour
+	lineageTag: b7e57bc9-6418-5a50-b917-ee6793832787
+
+	column hour
+		dataType: int64
+		isHidden
+		lineageTag: 7f3efbe1-a797-5385-b6cb-aa351f1ae337
+		summarizeBy: none
+		sourceColumn: hour
+
+	column hour_label
+		dataType: string
+		lineageTag: e8dcff3d-1155-5f2e-8f03-4a94a89fa138
+		summarizeBy: none
+		sourceColumn: hour_label
+		sortByColumn: hour
+
+	partition Hour = entity
+		mode: directLake
+		source
+			entityName: gold_dim_hour
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

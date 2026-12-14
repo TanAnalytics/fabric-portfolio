@@ -1,0 +1,291 @@
+table Attendances
+	lineageTag: 0ce35ba9-9201-5ec3-9fe4-17110aaf6e71
+
+	/// Calendar days in the selected month(s)
+	measure 'Days In Period' = SUM(Period[days_in_month])
+		formatString: #,0
+		lineageTag: 67840f6f-251d-597a-9fc4-e6273269d82b
+
+	measure 'Month Label' = "as at " & FORMAT(MAX(Period[month_end]), "dd mmm yyyy")
+		lineageTag: cff887f6-2e98-518f-b754-3c417e942090
+
+	/// A&E attendances (Type 1 emergency department and Type 3 urgent treatment centre)
+	measure 'Total Attendances' = COUNTROWS(Attendances)
+		formatString: #,0
+		lineageTag: 4fef555c-f542-5898-be15-e403d9a60790
+
+	/// Attendances divided by calendar days
+	measure 'Attendances per Day' = DIVIDE([Total Attendances], [Days In Period])
+		formatString: #,0
+		lineageTag: ee3de1a2-14dc-53e5-a094-da9ade47b851
+
+	measure 'Type 1 Attendances' = CALCULATE([Total Attendances], Department[dept_type] = 1)
+		formatString: #,0
+		lineageTag: ae37e65f-daee-5c84-971e-52c4068ca3fc
+
+	/// NHS 4-hour standard: share of patients admitted, transferred or discharged within 4 hours of arrival
+	measure 'Pct Within 4h' = DIVIDE(SUM(Attendances[within_4h]), [Total Attendances])
+		formatString: 0.0%
+		lineageTag: 0bbdb0a1-d67f-5d10-b60b-3dce2ff27b9b
+
+	/// 4-hour performance for the Type 1 emergency department only
+	measure 'Type 1 Pct Within 4h' = CALCULATE([Pct Within 4h], Department[dept_type] = 1)
+		formatString: 0.0%
+		lineageTag: 2863a999-c182-5bb9-bcb2-5c9e707be16b
+
+	/// Type 1 patients who spent more than 12 hours in the department from arrival
+	measure '12h Waits' = CALCULATE(SUM(Attendances[over_12h]), Department[dept_type] = 1)
+		formatString: #,0
+		lineageTag: 8e869568-f4cc-5740-b51b-5178f0fc6ad9
+
+	/// 12-hour waits from arrival as a share of Type 1 attendances
+	measure 'Pct Over 12h' = DIVIDE([12h Waits], [Type 1 Attendances])
+		formatString: 0.0%
+		lineageTag: 65e4205d-8ca7-50d9-87d2-c14d6b3df6c3
+
+	/// Type 1 arrivals by ambulance per day
+	measure 'Ambulance per Day' = DIVIDE(CALCULATE(SUM(Attendances[is_ambulance]), Department[dept_type] = 1), [Days In Period])
+		formatString: #,0
+		lineageTag: add66f57-b827-50ef-a59e-a62b7dc49a6c
+
+	measure 'Ambulance Share' = DIVIDE(CALCULATE(SUM(Attendances[is_ambulance]), Department[dept_type] = 1), [Type 1 Attendances])
+		formatString: 0%
+		lineageTag: ceee2c79-1f4a-5e75-903a-c1980aec7771
+
+	/// Share of Type 1 attendances admitted to a ward
+	measure 'Conversion Rate' = DIVIDE(CALCULATE(SUM(Attendances[is_admitted]), Department[dept_type] = 1), [Type 1 Attendances])
+		formatString: 0.0%
+		lineageTag: 7ff014dd-47a5-5071-b47a-b2978a2f7a14
+
+	/// NHS England, all types, same month (OGL v3.0)
+	measure 'England Pct 4h' = AVERAGE('England AE'[eng_pct_4h_all])
+		formatString: 0.0%
+		lineageTag: 6353c6c5-9e39-5721-be34-b2543edfd3cc
+
+	/// NHS England, Type 1 departments, same month
+	measure 'England Type 1 Pct 4h' = AVERAGE('England AE'[eng_pct_4h_type1])
+		formatString: 0.0%
+		lineageTag: a9301473-2ceb-5724-ab4e-be30d983219d
+
+	/// 4-hour ambition for March of the financial year in NHS planning guidance (76% 23/24, 78% 24/25 and 25/26, 82% 26/27)
+	measure 'Target 4h' = MAX(Period[ae_4h_target])
+		formatString: 0%
+		lineageTag: 155e44aa-c663-5a03-93a9-1a4524b1609e
+
+	measure 'Pct 4h Label' = FORMAT([Pct Within 4h], "0.0%")
+		lineageTag: b052aac3-1e24-5b92-809a-31a3be93cb72
+
+	measure 'Type 1 4h Label' = FORMAT([Type 1 Pct Within 4h], "0.0%")
+		lineageTag: 45a42680-54c7-584c-b9ea-135b7e2f1de8
+
+	measure 'Pct 12h Label' = FORMAT([Pct Over 12h], "0.0%")
+		lineageTag: 337197a5-d550-5c5b-a91f-b6bc1a1de42d
+
+	measure 'Conversion Label' = FORMAT([Conversion Rate], "0.0%")
+		lineageTag: 5800d35c-a771-59ec-af84-bdd29ddb0839
+
+	measure '4h Sub Label' = "England " & FORMAT([England Pct 4h], "0.0%") & " · target " & FORMAT([Target 4h], "0%") & " by Mar " & FORMAT(MOD(MAX(Period[fy_start_year]) + 1, 100), "00")
+		lineageTag: 47df7cd9-3295-5638-93b8-7d69c7072ca8
+
+	measure '4h Chip' = VAR gap = [Pct Within 4h] - [Target 4h] RETURN IF(gap >= 0, "ON TARGET", IF(gap > -0.03, "NEAR", "BELOW"))
+		lineageTag: d445406e-bdbe-545c-b536-de5efa845ba0
+
+	measure '4h Chip Colour' = VAR gap = [Pct Within 4h] - [Target 4h] RETURN IF(gap >= 0, "#16A34A", IF(gap > -0.03, "#F59E0B", "#DC2626"))
+		lineageTag: e2901d45-6fb8-52d5-ad81-2686b2de7cfd
+
+	measure 'T1 Sub Label' = "England Type 1 " & FORMAT([England Type 1 Pct 4h], "0.0%")
+		lineageTag: 8faabbac-7f84-5411-8904-202f39d776ca
+
+	measure '12h Sub Label' = FORMAT([12h Waits], "#,0") & " patients · Type 1"
+		lineageTag: 72380e11-395f-5cc3-a832-a4495195627a
+
+	/// RAG on 12-hour waits: red above 2% of Type 1 attendances
+	measure '12h Chip' = IF([Pct Over 12h] > 0.02, "RED", "GREEN")
+		lineageTag: caea7b33-9d5b-546f-a3d7-f6bf248fb1c6
+
+	measure '12h Chip Colour' = IF([Pct Over 12h] > 0.02, "#DC2626", "#16A34A")
+		lineageTag: a6232e15-abc6-589c-982e-ab49af8c190f
+
+	measure 'Attendances Sub Label' = FORMAT(DIVIDE([Type 1 Attendances], [Days In Period]), "#,0") & " Type 1 · " & FORMAT(DIVIDE([Total Attendances] - [Type 1 Attendances], [Days In Period]), "#,0") & " UTC"
+		lineageTag: 7b674414-771b-5194-9b33-574cec74ae18
+
+	measure 'Ambulance Sub Label' = FORMAT([Ambulance Share], "0%") & " of Type 1 arrivals"
+		lineageTag: fc4a1f2f-4958-59ff-ad09-fe3996afa00e
+
+	/// Trust 4-hour performance by month, up to the selected month
+	measure 'Trend Pct 4h' = VAR k = MAX(Period[month_key]) VAR ki = MAX(Period[month_index]) VAR m = SELECTEDVALUE('Trend Month'[month_key]) VAR mi = SELECTEDVALUE('Trend Month'[month_index]) RETURN IF(NOT ISBLANK(m) && m <= k, CALCULATE([Pct Within 4h], REMOVEFILTERS(Period), Period[month_key] = m))
+		formatString: 0.0%
+		lineageTag: 58baa680-638e-5791-86fc-d4409d59de7c
+
+	measure 'Trend England 4h' = VAR k = MAX(Period[month_key]) VAR ki = MAX(Period[month_index]) VAR m = SELECTEDVALUE('Trend Month'[month_key]) VAR mi = SELECTEDVALUE('Trend Month'[month_index]) RETURN IF(NOT ISBLANK(m) && m <= k, CALCULATE([England Pct 4h], REMOVEFILTERS(Period), Period[month_key] = m))
+		formatString: 0.0%
+		lineageTag: de744604-5b91-50b3-b7c5-c0a994785927
+
+	measure 'Trend Target 4h' = VAR k = MAX(Period[month_key]) VAR m = SELECTEDVALUE('Trend Month'[month_key]) RETURN IF(m <= k && m >= 202404, MAX('Trend Month'[ae_4h_target]))
+		formatString: 0%
+		lineageTag: ba9f407e-7025-555e-99d9-c31f0019190f
+
+	/// 12-hour waits, last 20 months
+	measure 'Trend Pct 12h' = VAR k = MAX(Period[month_key]) VAR ki = MAX(Period[month_index]) VAR m = SELECTEDVALUE('Trend Month'[month_key]) VAR mi = SELECTEDVALUE('Trend Month'[month_index]) RETURN IF(NOT ISBLANK(m) && mi <= ki && mi > ki - 20, CALCULATE([Pct Over 12h], REMOVEFILTERS(Period), Period[month_key] = m))
+		formatString: 0.0%
+		lineageTag: ef55a7f5-4a45-55db-a8c8-d770e079de65
+
+	measure 'Trend 12h Colour' = VAR v = [Trend Pct 12h] RETURN IF(v > 0.08, "#DC2626", IF(v > 0.04, "#F59E0B", "#16A34A"))
+		lineageTag: 7fbe5527-6470-52bf-b84d-ee9f5fc3e9e5
+
+	measure 'Spark Pct 4h' = VAR k = MAX(Period[month_key]) VAR ki = MAX(Period[month_index]) VAR m = SELECTEDVALUE('Trend Month'[month_key]) VAR mi = SELECTEDVALUE('Trend Month'[month_index]) RETURN IF(NOT ISBLANK(m) && mi <= ki && mi > ki - 18, CALCULATE([Pct Within 4h], REMOVEFILTERS(Period), Period[month_key] = m))
+		formatString: 0.0%
+		lineageTag: 7815ece0-0192-5626-ace9-83e7622f424c
+
+	measure 'Spark Type 1 4h' = VAR k = MAX(Period[month_key]) VAR ki = MAX(Period[month_index]) VAR m = SELECTEDVALUE('Trend Month'[month_key]) VAR mi = SELECTEDVALUE('Trend Month'[month_index]) RETURN IF(NOT ISBLANK(m) && mi <= ki && mi > ki - 18, CALCULATE([Type 1 Pct Within 4h], REMOVEFILTERS(Period), Period[month_key] = m))
+		formatString: 0.0%
+		lineageTag: 028c1779-51af-5744-8de4-56b829c83056
+
+	measure 'Spark Pct 12h' = VAR k = MAX(Period[month_key]) VAR ki = MAX(Period[month_index]) VAR m = SELECTEDVALUE('Trend Month'[month_key]) VAR mi = SELECTEDVALUE('Trend Month'[month_index]) RETURN IF(NOT ISBLANK(m) && mi <= ki && mi > ki - 18, CALCULATE([Pct Over 12h], REMOVEFILTERS(Period), Period[month_key] = m))
+		formatString: 0.0%
+		lineageTag: cf75599c-279e-56f7-b9b8-199c4d246064
+
+	measure 'Spark Attendances' = VAR k = MAX(Period[month_key]) VAR ki = MAX(Period[month_index]) VAR m = SELECTEDVALUE('Trend Month'[month_key]) VAR mi = SELECTEDVALUE('Trend Month'[month_index]) RETURN IF(NOT ISBLANK(m) && mi <= ki && mi > ki - 18, CALCULATE([Attendances per Day], REMOVEFILTERS(Period), Period[month_key] = m))
+		formatString: #,0
+		lineageTag: 47c21518-556b-5c61-8954-5dc14de504de
+
+	measure 'Spark Ambulance' = VAR k = MAX(Period[month_key]) VAR ki = MAX(Period[month_index]) VAR m = SELECTEDVALUE('Trend Month'[month_key]) VAR mi = SELECTEDVALUE('Trend Month'[month_index]) RETURN IF(NOT ISBLANK(m) && mi <= ki && mi > ki - 18, CALCULATE([Ambulance per Day], REMOVEFILTERS(Period), Period[month_key] = m))
+		formatString: #,0
+		lineageTag: 996b91ce-e820-58bb-9146-14fb91f7743b
+
+	measure 'Spark Conversion' = VAR k = MAX(Period[month_key]) VAR ki = MAX(Period[month_index]) VAR m = SELECTEDVALUE('Trend Month'[month_key]) VAR mi = SELECTEDVALUE('Trend Month'[month_index]) RETURN IF(NOT ISBLANK(m) && mi <= ki && mi > ki - 18, CALCULATE([Conversion Rate], REMOVEFILTERS(Period), Period[month_key] = m))
+		formatString: 0.0%
+		lineageTag: 90426c20-13b5-5206-b590-f94755341cf1
+
+	/// Average Type 1 arrivals in each hour of each weekday, financial year to date
+	measure 'Arrivals per Hour FYTD' = VAR k = MAX(Period[month_key]) VAR fy = MAX(Period[fy_start_year]) RETURN DIVIDE(CALCULATE(COUNTROWS(Attendances), Department[dept_type] = 1, REMOVEFILTERS(Period), Period[fy_start_year] = fy, Period[month_key] <= k), CALCULATE(COUNTROWS('Daily Flow'), REMOVEFILTERS(Period), Period[fy_start_year] = fy, Period[month_key] <= k))
+		formatString: #,0
+		lineageTag: 096baa19-7ba5-5c86-ab54-2a7359ed22b3
+
+	measure 'Heatmap Fill' = VAR k = MAX(Period[month_key]) VAR fy = MAX(Period[fy_start_year]) VAR v = [Arrivals per Hour FYTD] VAR mx = MAXX(CROSSJOIN(ALL('Date'[weekday], 'Date'[weekday_num]), ALL(Hour[hour], Hour[hour_label])), [Arrivals per Hour FYTD]) VAR a = DIVIDE(v, mx) RETURN SWITCH(TRUE(), a < 0.2, "#F0FDFA", a < 0.35, "#CCFBF1", a < 0.5, "#99F6E4", a < 0.62, "#5EEAD4", a < 0.74, "#2DD4BF", a < 0.86, "#14B8A6", a < 0.94, "#0F766E", "#053B44")
+		lineageTag: 14734e3f-b262-52e2-96be-03a58a092679
+
+	measure 'Heatmap Font' = VAR k = MAX(Period[month_key]) VAR fy = MAX(Period[fy_start_year]) VAR mx = MAXX(CROSSJOIN(ALL('Date'[weekday], 'Date'[weekday_num]), ALL(Hour[hour], Hour[hour_label])), [Arrivals per Hour FYTD]) RETURN IF(DIVIDE([Arrivals per Hour FYTD], mx) >= 0.74, "#FFFFFF", "#0B1F24")
+		lineageTag: 0d1dba58-56db-53ed-9372-607de586b69e
+
+	/// Type 1 patients per month in each half-hour band of time in department, financial year to date
+	measure 'Patients per Month FYTD' = VAR k = MAX(Period[month_key]) VAR fy = MAX(Period[fy_start_year]) RETURN DIVIDE(CALCULATE(COUNTROWS(Attendances), Department[dept_type] = 1, REMOVEFILTERS(Period), Period[fy_start_year] = fy, Period[month_key] <= k), CALCULATE(COUNTROWS(Period), REMOVEFILTERS(Period), Period[fy_start_year] = fy, Period[month_key] <= k))
+		formatString: #,0
+		lineageTag: bd942a8d-6498-56ef-988d-dd1420249c46
+
+	/// Type 1 4-hour performance, financial year to date
+	measure 'Pct 4h FYTD' = VAR k = MAX(Period[month_key]) VAR fy = MAX(Period[fy_start_year]) RETURN CALCULATE([Pct Within 4h], Department[dept_type] = 1, REMOVEFILTERS(Period), Period[fy_start_year] = fy, Period[month_key] <= k)
+		formatString: 0%
+		lineageTag: e3d5da77-2b6c-5e80-bb79-85146d95e5b6
+
+	measure 'FYTD Label' = MAX(Period[fy_label]) & " to " & FORMAT(MAX(Period[month_start]), "mmm yy")
+		lineageTag: c556cb6f-1075-5fd4-902b-c088da2c5526
+
+	/// 12-hour waits by month, up to the selected month
+	measure 'Trend Pct 12h All' = VAR k = MAX(Period[month_key]) VAR ki = MAX(Period[month_index]) VAR m = SELECTEDVALUE('Trend Month'[month_key]) VAR mi = SELECTEDVALUE('Trend Month'[month_index]) RETURN IF(NOT ISBLANK(m) && m <= k, CALCULATE([Pct Over 12h], REMOVEFILTERS(Period), Period[month_key] = m))
+		formatString: 0.0%
+		lineageTag: 7b5a95a2-fb6d-51c1-adea-a6bdfebf6019
+
+	column attendance_id
+		dataType: string
+		isHidden
+		lineageTag: ae720dca-5674-5924-98ea-d38ffb7fa6b4
+		summarizeBy: none
+		sourceColumn: attendance_id
+
+	column arrival_date
+		dataType: dateTime
+		isHidden
+		lineageTag: 9d3c5114-fcb9-5893-b8ad-2cc1c88291bb
+		summarizeBy: none
+		sourceColumn: arrival_date
+
+	column month_key
+		dataType: int64
+		isHidden
+		lineageTag: 4f9599fe-099f-5399-9382-4eee47e3a9e5
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column arrival_hour
+		dataType: int64
+		isHidden
+		lineageTag: 7146c4ba-5ee7-5360-86ee-4d433f50eca6
+		summarizeBy: none
+		sourceColumn: arrival_hour
+
+	column dept_type
+		dataType: int64
+		isHidden
+		lineageTag: 9da3d87f-b9a4-5ebb-b23a-811582c523e5
+		summarizeBy: none
+		sourceColumn: dept_type
+
+	column triage_category
+		dataType: int64
+		isHidden
+		lineageTag: f4085548-42bf-527d-a7ae-b3007717988d
+		summarizeBy: none
+		sourceColumn: triage_category
+
+	column arrival_mode
+		dataType: string
+		lineageTag: 3142bc5c-511f-55ba-ab83-93f60f358557
+		summarizeBy: none
+		sourceColumn: arrival_mode
+
+	column is_ambulance
+		dataType: int64
+		isHidden
+		lineageTag: f422b698-a064-5dab-b697-826f0d092b10
+		summarizeBy: none
+		sourceColumn: is_ambulance
+
+	column pathway
+		dataType: string
+		isHidden
+		lineageTag: 1e59b381-0270-560a-8783-ca578b95d589
+		summarizeBy: none
+		sourceColumn: pathway
+
+	column is_admitted
+		dataType: int64
+		isHidden
+		lineageTag: cebabd1c-7fd2-5759-a230-d0a5e086302c
+		summarizeBy: none
+		sourceColumn: is_admitted
+
+	column minutes_in_dept
+		dataType: double
+		lineageTag: ea5bb68e-6bc2-5932-b9c9-9216c4608a41
+		summarizeBy: none
+		sourceColumn: minutes_in_dept
+
+	column within_4h
+		dataType: int64
+		isHidden
+		lineageTag: ba695eb4-140c-50a7-a755-fa662e4109c5
+		summarizeBy: none
+		sourceColumn: within_4h
+
+	column over_12h
+		dataType: int64
+		isHidden
+		lineageTag: 28c2d029-febf-553d-b274-9515ade81275
+		summarizeBy: none
+		sourceColumn: over_12h
+
+	column time_band
+		dataType: int64
+		isHidden
+		lineageTag: 065fd493-d57b-525b-a906-484ab7440f59
+		summarizeBy: none
+		sourceColumn: time_band
+
+	partition Attendances = entity
+		mode: directLake
+		source
+			entityName: gold_fact_ae
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

@@ -1,0 +1,31 @@
+table 'Trend Date'
+	lineageTag: b0af0d00-bcd3-59a7-8fee-6403015be19c
+
+	column date
+		dataType: dateTime
+		formatString: dd mmm yy
+		lineageTag: d07176b4-f2aa-5df4-aacf-09fdbbc97889
+		summarizeBy: none
+		sourceColumn: date
+
+	column month_key
+		dataType: int64
+		isHidden
+		lineageTag: 698cf431-2784-5db8-83d8-c08a9592cbc7
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column month_index
+		dataType: int64
+		isHidden
+		lineageTag: 54146e62-18cf-5d07-b93d-3336a8a0d9aa
+		summarizeBy: none
+		sourceColumn: month_index
+
+	partition 'Trend Date' = entity
+		mode: directLake
+		source
+			entityName: gold_dim_trend_date
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

@@ -1,0 +1,24 @@
+table Pathway
+	lineageTag: 0cdbee51-9d96-53e4-a901-2695c2fd0ec9
+
+	column pathway_order
+		dataType: int64
+		isHidden
+		lineageTag: 15e3f9c4-11b5-53b8-8955-46612ab7abfe
+		summarizeBy: none
+		sourceColumn: pathway_order
+
+	column pathway
+		dataType: string
+		lineageTag: 40b18439-e6ae-565b-bc2f-86ac732c02d7
+		summarizeBy: none
+		sourceColumn: pathway
+		sortByColumn: pathway_order
+
+	partition Pathway = entity
+		mode: directLake
+		source
+			entityName: gold_dim_pathway
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

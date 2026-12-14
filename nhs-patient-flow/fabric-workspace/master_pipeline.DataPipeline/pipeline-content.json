@@ -1,0 +1,84 @@
+{
+  "properties": {
+    "description": "NHS patient flow medallion: NHS England benchmark download -> Bronze ingest (seeded trust extracts + parsed benchmarks) -> Silver clean + DQ -> Gold star schema and bed census, each on success",
+    "activities": [
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "7080e629-d19d-8ed9-4a6c-29dd371fbefc",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 60
+        },
+        "name": "Bronze_NHS_Benchmarks",
+        "dependsOn": []
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "66fa9865-bb07-abe3-4cac-4b90e0f52f1f",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 60
+        },
+        "name": "Bronze_Ingest",
+        "dependsOn": [
+          {
+            "activity": "Bronze_NHS_Benchmarks",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "2a230583-946a-9f92-4a81-ea135f7b6472",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 60
+        },
+        "name": "Silver_Clean",
+        "dependsOn": [
+          {
+            "activity": "Bronze_Ingest",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "f895b5bc-948a-af22-4e1e-5fc65b12bf2c",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 60
+        },
+        "name": "Gold_Model",
+        "dependsOn": [
+          {
+            "activity": "Silver_Clean",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

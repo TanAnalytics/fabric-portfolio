@@ -1,0 +1,31 @@
+table 'Time Band'
+	lineageTag: 272ee1f0-46a8-5034-98bc-5c3c153f39c9
+
+	column time_band
+		dataType: int64
+		isHidden
+		lineageTag: 9b1124a6-568c-5ab6-87e9-d02b9654e29c
+		summarizeBy: none
+		sourceColumn: time_band
+
+	column band_hours
+		dataType: double
+		formatString: 0.0
+		lineageTag: 7cba2303-197a-5223-862e-cd3c25671e71
+		summarizeBy: none
+		sourceColumn: band_hours
+
+	column band_label
+		dataType: string
+		lineageTag: 1a4214c5-1537-53ca-803f-3e68a36f301e
+		summarizeBy: none
+		sourceColumn: band_label
+		sortByColumn: time_band
+
+	partition 'Time Band' = entity
+		mode: directLake
+		source
+			entityName: gold_dim_time_band
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

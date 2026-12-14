@@ -1,0 +1,44 @@
+table 'England Beds'
+	lineageTag: 8bbada10-f379-52a8-a1a1-2b0bb41b770f
+
+	column month_key
+		dataType: int64
+		isHidden
+		lineageTag: 98878ee4-c768-52c3-977a-57821fe0ef63
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column quarter_label
+		dataType: string
+		lineageTag: 302d3c6a-490a-5ab5-993e-5b0dc3842024
+		summarizeBy: none
+		sourceColumn: quarter_label
+
+	column eng_ga_beds_available
+		dataType: double
+		isHidden
+		lineageTag: f6eb4931-61e3-5c28-ab34-379f90c00e96
+		summarizeBy: none
+		sourceColumn: eng_ga_beds_available
+
+	column eng_ga_beds_occupied
+		dataType: double
+		isHidden
+		lineageTag: fa424367-39cb-5bf2-b0f1-34acc5dee02c
+		summarizeBy: none
+		sourceColumn: eng_ga_beds_occupied
+
+	column eng_ga_occupancy
+		dataType: double
+		isHidden
+		lineageTag: 8c71595e-6fa8-5cdf-9e6b-a43293224d2f
+		summarizeBy: none
+		sourceColumn: eng_ga_occupancy
+
+	partition 'England Beds' = entity
+		mode: directLake
+		source
+			entityName: gold_bench_england_beds
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

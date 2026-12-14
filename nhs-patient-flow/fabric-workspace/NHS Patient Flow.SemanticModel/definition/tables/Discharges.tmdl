@@ -1,0 +1,119 @@
+table Discharges
+	lineageTag: c15e4a05-934a-5e02-a841-5e6ca762ae2c
+
+	measure 'Total Discharges' = COUNTROWS(Discharges)
+		formatString: #,0
+		lineageTag: 7efe7957-9ecf-5cdb-859c-1786c8223681
+
+	/// Average length of stay in days for non-elective patients discharged in the period
+	measure 'NE Avg LOS' = CALCULATE(AVERAGE(Discharges[los_days]), Discharges[is_elective] = 0)
+		formatString: 0.0
+		lineageTag: 8b012fcd-b91d-55b0-a24a-e8a252816a33
+
+	measure 'NE Median LOS' = CALCULATE(MEDIAN(Discharges[los_days]), Discharges[is_elective] = 0)
+		formatString: 0.0
+		lineageTag: 8335ccaa-bf62-59ca-b7bb-87c2ff665d93
+
+	measure 'LOS Label' = FORMAT([NE Avg LOS], "0.0") & " days"
+		lineageTag: f58181e4-2ff3-5d58-855d-3d81988eef42
+
+	measure 'LOS Sub Label' = "non-elective · median " & FORMAT([NE Median LOS], "0.0") & " days"
+		lineageTag: 25926071-1c64-5178-853a-760208b672be
+
+	/// Share of discharges that leave the ward before 12:00 (goal 33%)
+	measure 'Pct Before Noon' = DIVIDE(SUM(Discharges[before_noon]), [Total Discharges])
+		formatString: 0%
+		lineageTag: 9984cee3-1c6d-543e-9495-432ede5cbd37
+
+	measure 'Noon Label' = FORMAT([Pct Before Noon], "0%")
+		lineageTag: 3bc76e57-3a53-5929-972f-6444f8e9d863
+
+	measure 'Noon Chip' = IF([Pct Before Noon] < 0.25, "RED", IF([Pct Before Noon] < 0.33, "AMBER", "GREEN"))
+		lineageTag: 5b70f067-b16e-5cba-af47-ec762bfef59f
+
+	measure 'Noon Chip Colour' = IF([Pct Before Noon] < 0.25, "#DC2626", IF([Pct Before Noon] < 0.33, "#F59E0B", "#16A34A"))
+		lineageTag: 8fca4e16-0227-5add-bd61-ad8b31cbba6e
+
+	measure 'Spark LOS' = VAR k = MAX(Period[month_key]) VAR ki = MAX(Period[month_index]) VAR m = SELECTEDVALUE('Trend Month'[month_key]) VAR mi = SELECTEDVALUE('Trend Month'[month_index]) RETURN IF(NOT ISBLANK(m) && mi <= ki && mi > ki - 18, CALCULATE([NE Avg LOS], REMOVEFILTERS(Period), Period[month_key] = m))
+		formatString: 0.0
+		lineageTag: 43dc1c28-b125-53c7-aafa-aa10b8aedf6b
+
+	measure 'Spark Noon' = VAR k = MAX(Period[month_key]) VAR ki = MAX(Period[month_index]) VAR m = SELECTEDVALUE('Trend Month'[month_key]) VAR mi = SELECTEDVALUE('Trend Month'[month_index]) RETURN IF(NOT ISBLANK(m) && mi <= ki && mi > ki - 18, CALCULATE([Pct Before Noon], REMOVEFILTERS(Period), Period[month_key] = m))
+		formatString: 0%
+		lineageTag: cbb59676-b967-5fec-9cf2-776515af0de7
+
+	column spell_id
+		dataType: string
+		isHidden
+		lineageTag: 271e8f79-0d7b-5b68-87df-f9e60c8a0806
+		summarizeBy: none
+		sourceColumn: spell_id
+
+	column discharge_date
+		dataType: dateTime
+		isHidden
+		lineageTag: c78a2dc0-b9dd-5b78-bf69-299cc3f7d8a2
+		summarizeBy: none
+		sourceColumn: discharge_date
+
+	column month_key
+		dataType: int64
+		isHidden
+		lineageTag: c5aa4ec6-e718-5c49-8b16-5e41946d8f94
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column specialty
+		dataType: string
+		isHidden
+		lineageTag: 09c481da-6d90-5975-bf6a-9b6c0c60ab53
+		summarizeBy: none
+		sourceColumn: specialty
+
+	column ward_id
+		dataType: string
+		isHidden
+		lineageTag: 26beaffd-15ad-55db-95b4-547984530543
+		summarizeBy: none
+		sourceColumn: ward_id
+
+	column admission_method
+		dataType: string
+		lineageTag: e7d27397-0440-5e4c-80e7-a32395e1222b
+		summarizeBy: none
+		sourceColumn: admission_method
+
+	column is_elective
+		dataType: int64
+		isHidden
+		lineageTag: 1b959d10-b8df-53bd-950e-b22c75c38712
+		summarizeBy: none
+		sourceColumn: is_elective
+
+	column los_days
+		dataType: double
+		formatString: 0.0
+		lineageTag: 531fc4ec-5f48-5795-8950-932768c70746
+		summarizeBy: none
+		sourceColumn: los_days
+
+	column before_noon
+		dataType: int64
+		isHidden
+		lineageTag: 230a9740-992c-51f3-aed4-07e62fd5a35c
+		summarizeBy: none
+		sourceColumn: before_noon
+
+	column discharge_destination
+		dataType: string
+		lineageTag: 88a52897-fa3a-57c7-adbb-3ccf83fd673b
+		summarizeBy: none
+		sourceColumn: discharge_destination
+
+	partition Discharges = entity
+		mode: directLake
+		source
+			entityName: gold_fact_discharges
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

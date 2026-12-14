@@ -1,0 +1,24 @@
+table Specialty
+	lineageTag: 52e77c54-5255-5211-96b2-6405fc35a894
+
+	column specialty_order
+		dataType: int64
+		isHidden
+		lineageTag: ea7c2430-32d4-5452-8293-4ede26bc3f67
+		summarizeBy: none
+		sourceColumn: specialty_order
+
+	column specialty
+		dataType: string
+		lineageTag: ccac4609-2816-565c-8c98-9876490ed2a9
+		summarizeBy: none
+		sourceColumn: specialty
+		sortByColumn: specialty_order
+
+	partition Specialty = entity
+		mode: directLake
+		source
+			entityName: gold_dim_specialty
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

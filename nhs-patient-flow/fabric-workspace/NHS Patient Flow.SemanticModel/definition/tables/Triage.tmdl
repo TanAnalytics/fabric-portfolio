@@ -1,0 +1,31 @@
+table Triage
+	lineageTag: 5b5c75de-4c15-58b7-968d-b5513c734238
+
+	column triage_category
+		dataType: int64
+		isHidden
+		lineageTag: 1f263e6a-523f-5d66-b691-0fdd0c45661d
+		summarizeBy: none
+		sourceColumn: triage_category
+
+	column triage_label
+		dataType: string
+		lineageTag: 5eac72c9-3e60-59eb-8410-39229ea37dc9
+		summarizeBy: none
+		sourceColumn: triage_label
+		sortByColumn: triage_category
+
+	column triage_name
+		dataType: string
+		lineageTag: 94ca561f-58a4-57d1-ae3e-c81ca340b307
+		summarizeBy: none
+		sourceColumn: triage_name
+		sortByColumn: triage_category
+
+	partition Triage = entity
+		mode: directLake
+		source
+			entityName: gold_dim_triage
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

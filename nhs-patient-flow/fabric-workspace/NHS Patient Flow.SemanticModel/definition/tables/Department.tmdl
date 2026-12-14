@@ -1,0 +1,24 @@
+table Department
+	lineageTag: 4f522752-4234-5c3c-8ad0-c756fb870045
+
+	column dept_type
+		dataType: int64
+		isHidden
+		lineageTag: 5d3eaca4-9e4b-5ce5-9982-9140a2212fa1
+		summarizeBy: none
+		sourceColumn: dept_type
+
+	column dept_label
+		dataType: string
+		lineageTag: 4f2ecaa3-df7c-51f4-8d1b-17cd14d51232
+		summarizeBy: none
+		sourceColumn: dept_label
+		sortByColumn: dept_type
+
+	partition Department = entity
+		mode: directLake
+		source
+			entityName: gold_dim_dept
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+
