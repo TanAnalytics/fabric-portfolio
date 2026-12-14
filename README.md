@@ -21,8 +21,9 @@
 |---|---|---|
 | <img src="nhs-patient-flow/media/NHS-Patient-Flow-Report-p1.png" width="260"/> | **[NHS Patient Flow](nhs-patient-flow/)**<br/>Healthcare · operations | A&E 4-hour and 12-hour waits, bed occupancy and delayed discharges on one screen, benchmarked against real NHS England statistics. Measures the "exit block" effect: from 92% to 95% occupancy, 12-hour waits more than double. |
 | <img src="loan-credit-risk/media/Loan-Credit-Risk-Report-p1.png" width="260"/> | **[Loan Credit Risk & IFRS 9](loan-credit-risk/)**<br/>Financial services · credit risk | Arrears, roll rates, vintages and a loan-level IFRS 9 expected credit loss engine for a UK consumer lender. Stage 2 loans are 4.4% of the book but carry 34% of the provision. |
+| <img src="customer-360/media/Customer-360-Report-p1.png" width="260"/> | **[Customer 360](customer-360/)**<br/>Retail · customer analytics | 1 million real sales lines joined with CRM, service and email data. RFM segments, cohort retention and lapse risk: Champions are 25% of customers but 70% of revenue, and £2.1m sits with lapsed customers. |
 
-More projects (Customer 360, marketing attribution, subscription analytics, supply chain) are being added.
+More projects (marketing attribution, subscription analytics, supply chain) are being added.
 
 ## How every project is built
 
